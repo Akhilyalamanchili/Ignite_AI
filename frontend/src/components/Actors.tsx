@@ -243,6 +243,10 @@ function model(type: string, n: number, night: boolean) {
   parts.forEach((g) => g.dispose());
   return merged;
 }
+
+type RenderPose = { x: number; z: number; yaw: number };
+type ActorMotion = { from: RenderPose; sample: RenderPose; displayed: RenderPose };
+
 export function Actors({
   s,
   night,
@@ -295,48 +299,69 @@ export function Actors({
     },
     [groups],
   );
-  const prev = useMemo(
-    () =>
-      new Map<string, Pose>(
-        [
-          ...(frames.previous?.vehicles || []),
-          ...(frames.previous?.pedestrians || []),
-        ].map((v) => [v.id, v]),
-      ),
-    [s.tick, s.control.seed],
-  );
+  const rendered = useRef(new Map<string, ActorMotion>());
+  const lastFrames = useRef(frames);
+  const lastTransition = useRef(frames.transition);
   const ring = useRef<T.Mesh>(null),
     obj = useMemo(() => new T.Object3D(), []);
   const glow = useRef<T.InstancedMesh>(null),
     pulse = useRef<T.InstancedMesh>(null);
-  useFrame(() => {
-    const t = Math.min(
-      1,
-      ((performance.now() - frames.time) * s.control.speed) / 1000,
-    );
+  useFrame((_, delta) => {
+    const snapshot = frames.current ?? s;
+    const { transition } = frames;
+    let previousPoses: Map<string, ActorMotion> | undefined;
+    const sameWorld = frames === lastFrames.current;
+    if (!sameWorld || transition !== lastTransition.current) {
+      // Carry both the interpolation point and the visible pose across ticks.
+      if (sameWorld && transition && !transition.reset) previousPoses = rendered.current;
+      rendered.current = new Map();
+      lastFrames.current = frames;
+      lastTransition.current = transition;
+    }
+    const t = transition
+      ? T.MathUtils.clamp((performance.now() - frames.time) / transition.durationMs, 0, 1)
+      : 1;
+    // Smooth small changes in velocity when snapshots arrive at uneven intervals.
+    const responseMs = T.MathUtils.clamp((transition?.durationMs ?? 1000) * 0.07, 25, 80);
+    const blend = -Math.expm1((-delta * 1000) / responseMs);
     let lights = 0,
       born = 0;
     for (const g of groups.values()) g.count = 0;
     if (ring.current) ring.current.visible = false;
     function draw(v: Pose, type: string) {
-      const old = prev.get(v.id) || v,
-        delta = ((v.angle - old.angle + 540) % 360) - 180,
-        a = (-(old.angle + delta * t) * Math.PI) / 180;
-      const x = old.x + (v.x - old.x) * t + (Math.sin(a) * lengths[type]) / 2,
-        z = -old.y - (v.y - old.y) * t + (Math.cos(a) * lengths[type]) / 2;
       const g = groups.get(type + (Number(v.id.slice(1)) % 5))!;
       if (g.count >= g.mesh.instanceMatrix.count) return;
+      const targetYaw = -T.MathUtils.degToRad(v.angle);
+      const halfLength = lengths[type] / 2;
+      const targetX = v.x + Math.sin(targetYaw) * halfLength;
+      const targetZ = -v.y + Math.cos(targetYaw) * halfLength;
+      let motion = rendered.current.get(v.id);
+      if (!motion) {
+        const previous = previousPoses?.get(v.id);
+        const from = previous?.sample ?? { x: targetX, z: targetZ, yaw: targetYaw };
+        motion = { from, sample: { ...from }, displayed: previous?.displayed ?? { ...from } };
+        rendered.current.set(v.id, motion);
+      }
+      const { from, sample, displayed } = motion;
+      const turn = T.MathUtils.euclideanModulo(targetYaw - from.yaw + Math.PI, 2 * Math.PI) - Math.PI;
+      sample.x = T.MathUtils.lerp(from.x, targetX, t);
+      sample.z = T.MathUtils.lerp(from.z, targetZ, t);
+      sample.yaw = from.yaw + turn * t;
+      displayed.x = T.MathUtils.lerp(displayed.x, sample.x, blend);
+      displayed.z = T.MathUtils.lerp(displayed.z, sample.z, blend);
+      displayed.yaw = T.MathUtils.lerp(displayed.yaw, sample.yaw, blend);
+      const { x, z, yaw } = displayed;
       obj.position.set(
         x,
         type === "pedestrian"
           ? 0.16 +
               0.045 *
-                Math.abs(Math.sin((s.tick + t) * 6)) *
+                Math.abs(Math.sin((snapshot.tick + t) * 6)) *
                 Math.min(1, v.speed)
           : 0.035,
         z,
       );
-      obj.rotation.set(0, a, 0);
+      obj.rotation.set(0, yaw, 0);
       obj.scale.setScalar(1);
       obj.updateMatrix();
       g.mesh.setMatrixAt(g.count, obj.matrix);
@@ -363,7 +388,7 @@ export function Actors({
           const brake = side === 1;
           if (brake && !(v as Vehicle).isBraking && v.speed >= 0.5) continue;
           const d = side * (lengths[type] / 2 + 0.5);
-          obj.position.set(x + Math.sin(a) * d, 0.07, z + Math.cos(a) * d);
+          obj.position.set(x + Math.sin(yaw) * d, 0.07, z + Math.cos(yaw) * d);
           obj.rotation.set(-Math.PI / 2, 0, 0);
           obj.scale.set(1, brake ? 0.7 : 1.6, 1);
           obj.updateMatrix();
@@ -375,8 +400,8 @@ export function Actors({
         }
       }
     }
-    for (const v of s.vehicles) draw(v, v.type);
-    for (const p of s.pedestrians) draw(p, "pedestrian");
+    for (const v of snapshot.vehicles) draw(v, v.type);
+    for (const p of snapshot.pedestrians) draw(p, "pedestrian");
     groups.forEach((g) => {
       g.mesh.count = g.count;
       g.mesh.instanceMatrix.needsUpdate = true;
