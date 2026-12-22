@@ -53,6 +53,8 @@ async def sim(ws:WebSocket):
         while True:
             msg=await ws.receive_json()
             if isinstance(msg,dict) and isinstance(msg.get("type"),str):
+                while w.commands.full():
+                    await asyncio.sleep(.03)
                 w.commands.put_nowait(msg)
     tasks=[asyncio.create_task(fn()) for fn in (send,receive)]
     try:

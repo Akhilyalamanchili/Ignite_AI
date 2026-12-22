@@ -111,7 +111,14 @@ class World:
         op=msg["type"]
         value=msg.get("value")
         if op=="RESET":
-            seed=secrets.randbelow(2**31-1) if value=="new" else self.seed if value in (None,"same") else int(value)
+            if value=="new":
+                seed=secrets.randbelow(2**31-1)
+            elif value in (None,"same"):
+                seed=self.seed
+            elif type(value) is int or isinstance(value,str):
+                seed=int(value)
+            else:
+                raise ValueError("Seed must be a nonnegative 31-bit integer")
             if not 0<=seed<2**31:
                 raise ValueError("Seed must be a nonnegative 31-bit integer")
             self.close()
@@ -122,13 +129,13 @@ class World:
         elif op=="STEP_ONCE":
             if not self.playing:
                 self.step()
-        elif op=="SET_SPEED" and value in (.5,1,2,5):
+        elif op=="SET_SPEED" and type(value) in (int,float) and value in (.5,1,2,5):
             self.speed=value
         elif op=="APPLY_PRESET":
             self.spawn.set_preset(value)
         elif op in ("SET_VOLUMES","SET_MIX"):
             target=self.spawn.volumes if op=="SET_VOLUMES" else self.spawn.mix
-            if not isinstance(value,dict) or any(k not in target or not isinstance(v,(int,float)) or not 0<=v<=120 for k,v in value.items()):
+            if not isinstance(value,dict) or any(k not in target or type(v) not in (int,float) or not 0<=v<=120 for k,v in value.items()):
                 raise ValueError("Invalid demand setting")
             if op=="SET_MIX" and sum((target|value).values())<=0:
                 raise ValueError("Select at least one vehicle class")
@@ -191,10 +198,10 @@ class Worker(threading.Thread):
                     try:
                         world.command(msg)
                         self.error=None
+                        if msg["type"] in ("PLAY","RESET","SET_SPEED"):
+                            due=time.monotonic()+1/world.speed
                     except (ValueError,KeyError,TypeError,traci.TraCIException) as exc:
                         self.error=str(exc)
-                    if msg["type"] in ("PLAY","RESET","SET_SPEED"):
-                        due=time.monotonic()+1/world.speed
                     self.latest={**world.snapshot(),"commandError":self.error}
                 except queue.Empty:
                     pass
