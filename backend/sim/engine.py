@@ -27,10 +27,12 @@ class World:
         if self.gui:
             args+=["--start"]
         with START_LOCK:
-            traci.start(args,label=self.label,doSwitch=False)
+            from sumolib.miscutils import getFreeSocketPort
+            traci.start(args,label=self.label,port=getFreeSocketPort(),doSwitch=False)
             self.conn=traci.getConnection(self.label)
         try:
             self.version=self.conn.getVersion()[1]
+            self.signal_lengths={j:len(self.conn.trafficlight.getRedYellowGreenState(j)) for j in self.geometry["junctions"]}
             self.spawn=Spawner(self.conn,self.geometry,self.seed)
             self.extractor=Extractor(self.geometry)
             self.controller=self.controller_type(self.geometry)
@@ -52,6 +54,8 @@ class World:
 
     def signals(self):
         for id,state in self.controller.decide(self.tick,self.snapshot(),self.config).items():
+            if len(state)!=self.signal_lengths[id]:
+                raise ValueError(f"Signal length mismatch at {id}")
             self.conn.trafficlight.setRedYellowGreenState(id,state)
         self.state["signals"]=copy.deepcopy(self.controller.status) if hasattr(self.controller,"status") else {id:dict(stateStr=self.conn.trafficlight.getRedYellowGreenState(id),phase="External",elapsed=0,remaining=0,pedWalkActive=any(self.conn.trafficlight.getRedYellowGreenState(id)[i] in "Gg" for i in j["crossings"])) for id,j in self.geometry["junctions"].items()}
 
@@ -68,7 +72,7 @@ class World:
     def snapshot(self):
         return {**self.state,"blocks":copy.deepcopy(self.blocks),"control":dict(playing=self.playing,speed=self.speed,seed=self.seed,preset=self.spawn.preset,volumes=self.spawn.volumes.copy(),mix=self.spawn.mix.copy(),config=self.config.copy())}
 
-    def block(self,lane):
+    def block(self,lane,preferred=None):
         info=next((l for l in self.geometry["lanes"] if l["id"]==lane),None)
         if info is None:
             raise ValueError("Select a vehicle lane")
@@ -79,7 +83,7 @@ class World:
             c.lane.setDisallowed(lane,self.original_permissions.pop(lane))
             del self.blocks[lane]
             return
-        pos=max(1,info["length"]-25)
+        pos=preferred if preferred is not None else max(1,info["length"]-25)
         occupied=[]
         for id in c.lane.getLastStepVehicleIDs(lane):
             front=c.vehicle.getLanePosition(id)
@@ -138,7 +142,7 @@ class World:
         elif op=="REQUEST_PED_WALK":
             self.spawn.walk(value)
         elif op=="TOGGLE_LANE_BLOCK":
-            self.block(value)
+            self.block(value,msg.get("position"))
         elif op=="CLEAR_ALL_BLOCKS":
             for lane in list(self.blocks):
                 self.block(lane)

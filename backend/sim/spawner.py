@@ -1,7 +1,17 @@
+from dataclasses import dataclass
 import random
 from collections import defaultdict
 import traci
 from .config import MIX, PRESETS
+
+@dataclass(frozen=True)
+class SpawnEvent:
+    veh_id: str
+    vType: str
+    route_id: str
+    departLane: str
+    spawn_tick: int
+
 
 class Spawner:
     def __init__(self, conn, geometry, seed):
@@ -63,19 +73,29 @@ class Spawner:
         self.conn.person.add(person,a,max(0,length-2),typeID="pedestrian")
         self.conn.person.appendWalkingStage(person,[a,b],arrivalPos=3,speed=1.2)
 
-    def step(self, blocks):
-        for edge,rate in self.volumes.items():
-            self.demand[edge]+=rate/60
-            while self.demand[edge]>=1:
-                self.demand[edge]-=1
-                self.serial+=1
-                vehicle_type=self.rng.choices(list(self.mix),weights=self.mix.values())[0]
-                route=self.rng.choice(self.routes[edge])
-                if blocks and any(not any(a not in blocks and b not in blocks for a,b in links) for links in self.route_lanes[route]):
-                    continue
-                try:
-                    self.conn.vehicle.add(f"v{self.serial}",route,vehicle_type,departLane="best",departSpeed="max")
-                except traci.TraCIException:
-                    continue
-        if self.rng.random()<.12:
-            self.walk(self.rng.choice(list(self.walks)))
+    def batch(self,tick,scheduled=None):
+        events=[]
+        if scheduled is None:
+            for edge,rate in self.volumes.items():
+                self.demand[edge]+=rate/60
+                while self.demand[edge]>=1:
+                    self.demand[edge]-=1
+                    vehicle_type=self.rng.choices(list(self.mix),weights=self.mix.values())[0]
+                    events.append((vehicle_type,self.rng.choice(self.routes[edge])))
+        else:
+            events.extend(scheduled)
+        vehicles=[]
+        for vehicle_type,route in events:
+            self.serial+=1
+            vehicles.append(SpawnEvent(f"v{self.serial}",vehicle_type,route,"best",tick))
+        walk=self.rng.choice(list(self.walks)) if self.rng.random()<.12 else None
+        return vehicles,walk
+
+    def step(self,blocks):
+        events,walk=self.batch(0)
+        for event in events:
+            if blocks and any(not any(a not in blocks and b not in blocks for a,b in links) for links in self.route_lanes[event.route_id]):
+                continue
+            self.conn.vehicle.add(event.veh_id,event.route_id,event.vType,departLane=event.departLane,departSpeed="max")
+        if walk:
+            self.walk(walk)

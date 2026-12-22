@@ -1,3 +1,5 @@
+import { Compare } from "./components/Compare";
+import { MentorDemo } from "./components/MentorDemo";
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -59,7 +61,8 @@ const clock = (n: number) =>
   ":" +
   String(n % 60).padStart(2, "0");
 function App() {
-  const { geo, s, live, error } = useSim(),
+  const { geo, dual, live, error } = useSim(),
+    [viewMode, setViewMode] = useState("Split Compare"),
     [night, setNight] = useState(false),
     [flat, setFlat] = useState(false),
     [drawer, setDrawer] = useState(false),
@@ -67,11 +70,16 @@ function App() {
     [zoom, setZoom] = useState(1),
     [mode, setMode] = useState("Inspect"),
     [selected, inspect] = useState(""),
+    [inspectedWorld,setInspectedWorld] = useState<"fixed"|"dynamic">("dynamic"),
     [lane, setLane] = useState(""),
     [reset, showReset] = useState(false),
     [walk, showWalk] = useState(false),
     [expanded, expand] = useState(false),
     [note, setNote] = useState("");
+  const worldName=viewMode==="Fixed Focus"?"fixed":"dynamic";
+  const s=dual?.[worldName];
+  const comparing=viewMode.includes("Compare");
+  const [mentor,setMentor]=useState(false);
   const view = useRef<HTMLDivElement>(null);
   useEffect(connect, []);
   useEffect(() => {
@@ -94,8 +102,9 @@ function App() {
     window.addEventListener("keydown", fn);
     return () => window.removeEventListener("keydown", fn);
   }, []);
-  const v = s?.vehicles.find((v) => v.id === selected),
-    m = s?.lanes[lane];
+  const inspection=comparing ? dual?.[inspectedWorld] : s;
+  const v = inspection?.vehicles.find((v) => v.id === selected),
+    m = inspection?.lanes[lane];
   const queues = Object.values(s?.approaches || {}).reduce(
     (a, m) => [a[0] + m.rawQueue, a[1] + m.pcuQueue],
     [0, 0],
@@ -103,17 +112,20 @@ function App() {
   const vp = geo
     ? {
         geo,
+        worldName:worldName as "fixed"|"dynamic",
         s,
         night,
         focus,
         zoom,
         mode,
         selected,
-        inspect: (id: string) => {
+        inspect: (id: string, origin:"fixed"|"dynamic"=worldName) => {
+          setInspectedWorld(origin);
           inspect(id);
           setLane("");
         },
-        laneClick: (id: string) => {
+        laneClick: (id: string, origin:"fixed"|"dynamic"=worldName) => {
+          setInspectedWorld(origin);
           if (mode === "Block" && live) command("TOGGLE_LANE_BLOCK", id);
           else {
             setLane(id);
@@ -172,11 +184,12 @@ function App() {
         </div>
         <strong className="brand">FlowSense</strong>
         <span className="module">
-          M1 <i /> SUMO
+          M2 <i /> Dual SUMO
         </span>
         <span className="vline" />
         <span className="labname">Traffic optimization lab</span>
         <div className="headerRight">
+          <button className="mentorLaunch" disabled={!geo} onClick={()=>setMentor(true)}>Mentor demo</button>
           <span
             className={
               "connection " + (live && s?.control.playing ? "online" : "")
@@ -185,7 +198,7 @@ function App() {
             <i />
             {live
               ? s?.control.playing
-                ? "TraCI live"
+                ? <><span style={{color:"#D95F4B"}}>●</span> Fixed <span style={{color:"#0D9488"}}>●</span> Dynamic</>
                 : "Paused"
               : "Connecting"}
           </span>
@@ -207,20 +220,24 @@ function App() {
           </button>
         </div>
       </header>
+      {mentor && geo && <MentorDemo geo={geo} close={()=>setMentor(false)} />}
       <main>
         <div className="titleRow">
           <div>
             <div className="breadcrumb">
-              Simulation lab <span>/</span> Module 01
+              Simulation lab <span>/</span> Module 02
             </div>
             <h1>
               Corridor simulation
               <span className="baseline">
-                <i /> Fixed cycle
+                <i /> {comparing?"Dual control":viewMode}
               </span>
             </h1>
           </div>
           <div className="playback">
+            <select aria-label="View mode" value={viewMode} onChange={e=>{setViewMode(e.target.value);setFlat(e.target.value==="2D Compare");if(e.target.value.includes("Compare")&&focus==="Driver")setFocus("Overview")}}>
+              {["Split Compare","Dynamic Focus","Fixed Focus","2D Compare"].map(m=><option key={m}>{m}</option>)}
+            </select>
             <div className="tick">
               <Clock3 />
               <span>
@@ -287,7 +304,7 @@ function App() {
         <div className="workspace" ref={view}>
           <div className="viewport">
             {vp &&
-              (flat ? (
+              (comparing && dual ? <GraphicsBoundary fallback={<Compare p={vp} dual={dual} flat/>}><Compare p={vp} dual={dual} flat={flat}/></GraphicsBoundary> : flat ? (
                 <Schematic {...vp} />
               ) : (
                 <GraphicsBoundary fallback={<Schematic {...vp} />}>
@@ -315,16 +332,17 @@ function App() {
                 ))}
               </div>
               <div className="viewGroup">
+                <button className={focus==="Driver"?"chosen":""} disabled={!s?.vehicles.length} onClick={()=>{setFlat(false);if(comparing)setViewMode("Dynamic Focus");setFocus("Driver")}}>Driver view</button>
                 <button
                   className={!flat ? "chosen" : ""}
-                  onClick={() => setFlat(false)}
+                  onClick={() => {setFlat(false);if(comparing)setViewMode("Split Compare")}}
                 >
                   <Box />
                   3D Corridor
                 </button>
                 <button
                   className={flat ? "chosen" : ""}
-                  onClick={() => setFlat(true)}
+                  onClick={() => {setFlat(true);if(comparing)setViewMode("2D Compare");if(focus==="Driver")setFocus("Top-down")}}
                 >
                   <Map />
                   2D Schematic
@@ -392,7 +410,7 @@ function App() {
                 >
                   <X />
                 </button>
-                <h3>{v ? v.id : lane}</h3>
+                <h3>{v ? v.id : lane}{comparing ? " · "+inspectedWorld : ""}</h3>
                 {v ? (
                   <>
                     <p>
@@ -427,7 +445,7 @@ function App() {
               <span className="dot">·</span> Left-hand traffic
             </div>
             <span>
-              <MousePointer2 size={13} /> Drag to orbit <b>·</b> Scroll to zoom
+              <MousePointer2 size={13} /> {focus === "Driver" ? "Following a vehicle · Select Overview to return" : "Drag to orbit · Scroll to zoom"}
             </span>
           </div>
         </div>

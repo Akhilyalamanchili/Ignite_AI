@@ -1,6 +1,6 @@
 # FlowSense — Traffic Simulation Lab
 
-Module 1 runs a three-junction Indian left-hand arterial in Eclipse SUMO and streams each simulated second over a labelled Python TraCI connection. A React and Three.js diorama and a Canvas schematic share the same network and live state.
+Module 2 runs the same Indian left-hand corridor in two independent SUMO processes. Fixed and adaptive signals receive one shared arrival stream. The default Split Compare view renders both worlds in one WebGL canvas. Focus views, driver view, day/night, the Module 1 mentor replay and 2D comparison are available in the viewer.
 
 ## Run locally
 
@@ -17,7 +17,7 @@ cd ..
 .venv/bin/python -m backend.app
 ```
 
-Open **http://127.0.0.1:8000**. The server starts headless SUMO automatically and serves the built frontend. Ctrl+C shuts down its owner thread and SUMO process. Use `--gui` on the backend command for the native SUMO window. On Windows use the virtual environment's Scripts directory. The Eclipse SUMO wheel provides netconvert and the runtime binaries on supported platforms. The generator also checks SUMO_HOME/bin and PATH.
+Open **http://127.0.0.1:8000**. The server starts headless SUMO automatically and serves the built frontend. Ctrl+C shuts down its owner thread and SUMO process. Use `--gui fixed`, `--gui dynamic`, or `--gui both` for native SUMO windows. On Windows use the virtual environment's Scripts directory. The Eclipse SUMO wheel provides netconvert and the runtime binaries on supported platforms. The generator also checks SUMO_HOME/bin and PATH.
 
 For frontend development, leave the backend running and run `npm run dev` in `frontend/`. Vite proxies HTTP and WebSocket traffic to port 8000. The viewer can display the compiled static network while reconnecting.
 
@@ -25,9 +25,19 @@ For frontend development, leave the backend running and run `npm run dev` in `fr
 
 J1 and J3 have four arms each. J2 has five, including a 45-degree northeast arm. The junction centres are 130 m apart, with 82 m east/west boundary stubs. Motor lanes are 3.2 m wide with 0.8 m sublanes. Pedestrian sidewalks are 2.8 m wide. The generator emits the plain XML, compiled network, native signal program and viewer geometry into `backend/sumo_net/`. Geometry uses unshifted metres. Three.js maps (x,y) to (x,0,-y). Vehicle fronts face local -Z and rotate by minus the SUMO angle. SUMO reports the front bumper, so rendering offsets each model by half its length.
 
-The fixed controller uses compatible motor groups derived from netconvert, with 28-second major greens, 12-second short protected movements, three seconds amber and two seconds all-red. An exclusive pedestrian interval lasts ceil(longest crossing length / 1.2) + 7 seconds, followed by a full crossing clearance. Request Walk adds a pedestrian waiting for the next protected service. Controllers and policies can be supplied through the [controller contract](backend/sim/controllers/README.md).
+Fixed runs the compiled motor groups in rotation. Adaptive scores each group using queued PCU, density per open lane-km, longest wait, approaching platoons and downstream spillback. Both controllers enforce amber and all-red clearance. Pedestrians get seven seconds of walk followed by clearance computed from crossing length. The pedestrian threshold requests service at the next safe opportunity. Clearance, phase changes, and physical crowding can add further wait.
 
-Demand uses seeded arrival credits and seeded route/class selection. Each slider generates boundary demand for trips that traverse its approach. Connector demand therefore also contributes vehicles upstream. SUMO retains pending insertions when entry space is unavailable. Mixed traffic includes motorcycles, autos, cars, vans, buses and trucks. Initial demand starts from an empty corridor. Steps advance one simulated second regardless of playback rate.
+Use **Controls → Algorithm** to inspect scores and tune constraints. **Decisions** explains switches and extensions. Lane closures, walk requests, resets and single-step commands apply to both worlds. The left baseline and right adaptive view share their camera. Zero-baseline percentage comparisons return null.
+
+## Custom demand and history
+
+Use **Controls → Data → Load sample rush-hour dataset**, or POST UTF-8 CSV or a JSON array to `/api/arrivals/upload`. The fields are `tick,intersection_id,approach,vehicle_type,turn_direction`, for example `0,J1,W-J1,motorcycle,straight`. Turns are left, straight, or right and must match a compiled route. An invalid upload returns HTTP 422 with row and field errors. Tick zero runs on the next simulation step. An upload replaces future synthetic demand, and existing traffic finishes its trips. Reset rewinds the schedule. Use `POST /api/arrivals/clear` to resume synthetic demand and `GET /api/arrivals/sample` to retrieve the 180-tick CSV.
+
+`/ws/sim` broadcasts fixed and dynamic snapshots, decision events, scores, data source and comparative KPIs. `GET /api/history?since_tick=0` returns up to 3,600 compact tick records for the current run. `GET /api/health` reports both connections and optional checkpoint availability. Adaptive controls accept `UPDATE_ALGO_CONFIG` and `SET_ACTIVE_CONTROLLER` in addition to the Module 1 commands.
+
+## Optional learned controller
+
+Adaptive control is the default and needs no PyTorch installation. With PyTorch installed separately, run `python -m backend.scripts.train_drl --episodes 30` from the repository root for an offline DQN starter. It writes a TorchScript model to `models/dqn_flowsense.pt`. Restart the backend and explicitly select the plug-in to use it. The clearance state machine retains control over mandatory transitions. A checkpoint is not bundled.
 
 ## API
 
@@ -52,12 +62,13 @@ Lane closure permissions restrict entry to authority vehicles. A stationary obst
 
 Queues count approach vehicles below 0.5 m/s. PCU weights are 0.5 for motorcycles, 1 for autos/cars, 1.5 for vans and 3 for buses/trucks. Density divides active PCU by the open lane-kilometres and returns null for a fully closed approach. Occupancy estimates the proportion of lane length occupied by vehicle bodies. Spillback reports distance from the stop line to the rearmost queued vehicle divided by connector length.
 
-Wait accumulates each tick below 0.1 m/s. The corridor mean includes completed and active trips. Throughput is cumulative exits per simulated minute from startup. Maximum queue is the largest queue observed on one approach. Pending insertions and authority obstacles do not count as spawned trips. Traffic and environmental values in the viewer come from SUMO.
+Wait accumulates each tick below 0.5 m/s, including demand held outside the network before admission. The corridor mean and percentiles include completed, active and pending trips. Throughput includes cumulative and trailing 60-tick vehicle and PCU exit counts. Maximum queue is the largest queue observed on one approach. Pending insertions and authority obstacles do not count as spawned trips. Traffic and environmental values in the viewer come from SUMO.
 
 ## Verify
 
 ```sh
 .venv/bin/python backend/tests/test_module1_sumo.py
+.venv/bin/python -m unittest -v backend.tests.test_module2_control
 cd frontend && npm run build
 ```
 

@@ -72,7 +72,7 @@ export interface Snapshot {
     string,
     {
       stateStr: string;
-      phase: string;
+      phase: string; phaseIndex?:number; elapsed:number;
       remaining: number;
       pedWalkActive: boolean;
     }
@@ -92,4 +92,12 @@ export interface Snapshot {
     config: Record<string, number>;
   };
   commandError?: string;
+}
+export type WorldName = "fixed" | "dynamic";
+export type Score = { D: number; terms: number[]; wait: number; queue: number; approaches: string[] };
+export type Decision = { id: string; tick: number; tlsId: string; eventType: string; message: string; topReason: string; phaseFrom:number; phaseTo:number; scoresSnapshot:Score[] };
+export interface DualSnapshot {
+  tick:number; generation:number; fixed:Snapshot; dynamic:Snapshot;
+  scores: Record<string,Score[]>; newDecisions: Decision[];
+  deltas:Record<string,number|null>; activeController:string; drlAvailable:boolean; dataSource:string; commandError?:string;
 }

@@ -3,7 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Batch } from "./model";
-import { frames } from "../store/useSimStore";
+import { frameFor } from "../store/useSimStore";
 import type { Pose, Snapshot, Vehicle } from "../types/sim";
 export const lengths: Record<string, number> = {
   motorcycle: 2.1,
@@ -18,8 +18,10 @@ function model(type: string, n: number, night: boolean) {
   const b = new Batch(),
     len = lengths[type],
     wheel = "#343c3b",
-    glass = "#476573";
-  const car = ["#faf7e9", "#86aabb", "#d57450", "#72b7d6", "#819392"][n % 5];
+    glass = "#384f5e";
+  const car = ["#e3e3db", "#405e77", "#9f473e", "#b0bac0", "#617d74"][n % 5];
+  const busPaint = ["#327b78", "#bd6548", "#677e9a", "#a25945", "#458398"][n%5];
+  const cabPaint = ["#477f84", "#ae8056", "#779181", "#99715f", "#607d95"][n%5];
   const w =
     (
       {
@@ -44,8 +46,28 @@ function model(type: string, n: number, night: boolean) {
         ["#b74736", "#52595c", "#4267aa"][n % 3],
       );
       for (const z of [-0.72, 0.72])
-        b.part("ball", 0, 0.29, z, 0.23, 0.57, 0.57, wheel);
+        {
+          b.part("tire", 0, .3, z, .16, .59, .59, wheel);
+          b.part("tire", 0, .3, z, .17, .34, .34, "#9eaaaa");
+        }
+      b.box(0,.87,-.48,.7,.07,.1,"#47504e");
+      b.part("ball",0,.74,-.69,.28,.29,.18,"#f2e8c7");
+      b.part("body",0,.69,-.24,.48,.35,.74,car);
+      b.box(0,.76,.38,.45,.13,.6,"#292f32");
     }
+    if (lift) {
+      for(const side of [-1,1]) {
+        b.part("ball",side*.18,.71,.09,.17,.38,.52,"#435668");
+        b.box(side*.2,.43,-.1,.16,.4,.18,"#3f505d");
+        b.box(side*.2,.25,-.17,.18,.12,.28,"#34393b");
+        b.part("ball",side*.22,1.05,-.22,.17,.21,.52,"#9c755a");
+        b.box(side*.18,.47,-.68,.055,.36,.07,"#8e9796");
+      }
+      b.part("ball",0,1.15,-.03,.43,.59,.36,["#9d5544","#4e7376","#5a637e"][n%3]);
+      b.part("ball",0,1.57,-.09,.35,.39,.37,"#333e44");
+      b.part("ball",0,1.59,-.22,.31,.14,.14,glass);
+      b.box(0,.72,.79,.18,.09,.09,"#b84239");
+    } else {
     b.box(0, 0.48 + lift, 0, 0.35, 0.8, 0.3, "#506273");
     b.box(
       0,
@@ -66,6 +88,7 @@ function model(type: string, n: number, night: boolean) {
       0.37,
       lift ? "#464b50" : "#aa7859",
     );
+    }
   } else {
     const h =
       type === "bus"
@@ -76,7 +99,8 @@ function model(type: string, n: number, night: boolean) {
             ? 1.1
             : 0.92;
     b.box(0, 0.49, 0, w * 0.93, 0.31, len * 0.92, wheel);
-    b.box(
+    b.part(
+      type === "car" || type === "auto" ? "body" : "box",
       0,
       0.45 + h * 0.39,
       0,
@@ -86,21 +110,45 @@ function model(type: string, n: number, night: boolean) {
       type === "auto"
         ? "#248447"
         : type === "bus"
-          ? "#db823d"
+          ? busPaint
           : type === "truck"
-            ? "#107a76"
+            ? cabPaint
             : type === "van"
               ? "#eeeae0"
               : car,
     );
     if (type === "auto") {
-      b.box(0, 1.35, -0.13, w * 0.87, 0.56, len * 0.73, glass);
-      b.box(0, 1.73, -0.06, w * 1.03, 0.25, len * 0.87, "#f0c82b");
+      b.box(0,1.34,-.67,w*.87,.58,.08,glass);
+      b.box(0,1.02,.39,w*.84,.32,.28,"#483d32");
+      for(const side of [-1,1]) b.box(side*w*.43,1.35,.56,.08,.7,.1,"#333e37");
+      b.part("body",0,1.72,-.03,w*1.03,.29,len*.88,"#e3b943");
+      b.part("body",0,.84,-.94,w*.61,.6,.67,"#2f7c53");
+      b.part("ball",0,.93,-1.19,.27,.23,.08,"#e8e6cf");
+      b.box(0,1.36,.89,w*.88,.55,.08,"#353e39");
     } else if (type === "car") {
-      b.box(0, 1.21, 0.11, w * 0.84, 0.52, len * 0.59, glass);
-      b.box(0, 1.51, 0.16, w * 0.79, 0.12, len * 0.48, car);
+      const hatch = n === 1 || n === 3;
+      const cabinLength = len * (hatch ? .71 : .59);
+      const cabinCenter = hatch ? .29 : .06;
+      b.part("cabin",0,hatch ? 1.27 : 1.22,cabinCenter,w*.95,hatch ? .81 : .70,cabinLength,glass);
+      b.part("body",0,hatch ? 1.65 : 1.55,cabinCenter,w*.76,.11,cabinLength*.47,car);
+      if(hatch) b.part("body",0,1.22,1.29,w*.84,.11,.43,car);
+      b.part("body",0,1.02,-1.34,w*.90,.11,.96,car);
+      b.box(0,.66,-2.03,.81,.16,.09,"#263136");
+      b.box(0,.68,-2.079,.69,.028,.014,"#adb5b5");
+      b.box(0,.55,-2.068,.38,.11,.05,"#dfdfd4");
+      for(const side of [-1,1]) {
+        b.box(side*w*.423,1.26,.16,.08,.51,.1,"#293238");
+        b.box(side*w*.51,1.15,-.68,.23,.16,.27,car);
+        b.box(side*w*.499,.99,.52,.045,.055,.22,"#d4d9d8");
+      }
     } else if (type === "bus") {
       b.box(0, 2.09, 0, w * 1.007, 0.74, len * 0.94, glass);
+      b.box(0,1.97,-len*.482,w*.86,.85,.08,glass);
+      b.box(0,2.40,-len*.487,w*.62,.18,.09,"#303935");
+      for (const z of [-3.65,2.75]) {
+        b.box(-w*.507,1.25,z,.08,2.05,.91,"#2c393b");
+        for(const pane of [-1,1]) b.box(-w*.528,1.63,z+.21*pane,.035,.96,.34,glass);
+      }
       b.box(0, 2.54, 0, w * 1.02, 0.25, len * 0.98, "#f3e1b8");
       for (let z = -4.4; z < 4.8; z += 1.17)
         b.box(0, 2.09, z, w * 1.018, 0.75, 0.09, "#efe2cb");
@@ -113,7 +161,7 @@ function model(type: string, n: number, night: boolean) {
         w,
         0.15,
         len * 0.32,
-        type === "truck" ? "#14817f" : "#eeeae0",
+        type === "truck" ? cabPaint : "#eeeae0",
       );
       b.box(
         0,
@@ -124,13 +172,35 @@ function model(type: string, n: number, night: boolean) {
         len * 0.64,
         type === "truck" ? "#b6bfc0" : "#f2f0e8",
       );
+      b.box(0,1.52,-len*.475,w*.84,.59,.09,glass);
+      b.box(0,1.64,len*.492,.035,1.55,.07,"#727976");
+      for (const side of [-1,1]) {
+        b.box(side*w*.33,1.27,len*.495,.055,.62,.06,"#747e7c");
+        b.box(side*w*.53,1.52,-len*.36,.14,.24,.22,"#3c4646");
+      }
+      if(type === "van") {
+        b.box(w*.503,1.56,.55,.04,1.23,.035,"#9fa9a6");
+        b.box(w*.506,1.25,.76,.05,.06,.24,"#495356");
+      }
       if (type === "truck")
         for (let z = -1; z < len * 0.47; z += 0.55)
           b.box(0, 1.6, z, w * 1.02, 1.65, 0.07, "#d1d6d2");
     }
+    b.box(0,.64,-len*.49,w*.42,.18,.07,"#263134");
+    b.box(0,.57,len*.49,w*.28,.13,.09,type === "car" ? "#e4e6df" : "#d7af4f");
+    if(type === "bus") {
+      b.box(0,2.68,-.25,w*.66,.21,2.2,"#bbb9ac");
+      b.box(0,1.51,0,w*1.014,.12,len*.96,"#f2d7ad");
+    }
     for (const side of [-1, 1]) {
-      for (const z of [-len * 0.31, len * 0.3])
-        b.part("ball", side * w * 0.46, 0.4, z, 0.28, 0.65, 0.65, wheel);
+      for (const z of [-len * 0.31, len * 0.3]) {
+        if (type === "auto" && z < 0 && side === 1) continue;
+        const x = type === "auto" && z < 0 ? 0 : side*w*.47;
+        const diameter = type === "bus" || type === "truck" ? .95 : .66;
+        b.part("tire",x,diameter/2,z,.25,diameter,diameter,wheel);
+        b.part("tire",x,diameter/2,z,.263,diameter*.58,diameter*.58,"#a9b4b6");
+        b.part("tire",x,diameter/2,z,.275,diameter*.26,diameter*.26,"#586467");
+      }
       b.box(
         side * w * 0.34,
         0.79,
@@ -143,6 +213,7 @@ function model(type: string, n: number, night: boolean) {
       b.box(side * w * 0.35, 0.78, len * 0.49, w * 0.17, 0.16, 0.08, "#c43a2c");
     }
   }
+  const glazing = new T.Color(glass);
   const group = b.make(),
     parts: T.BufferGeometry[] = [];
   group.traverse((obj) => {
@@ -160,6 +231,9 @@ function model(type: string, n: number, night: boolean) {
       const colors = new Float32Array(geo.attributes.position.count * 3);
       for (let k = 0; k < colors.length; k += 3) c.toArray(colors, k);
       geo.setAttribute("color", new T.BufferAttribute(colors, 3));
+      const gloss = new Float32Array(geo.attributes.position.count);
+      if (c.equals(glazing)) gloss.fill(1);
+      geo.setAttribute("glazing",new T.BufferAttribute(gloss,1));
       parts.push(geo);
     }
     obj.dispose();
@@ -173,17 +247,30 @@ export function Actors({
   s,
   night,
   inspect,
-  selected,
+  selected, worldName,
 }: {
   s: Snapshot;
   night: boolean;
   inspect: (id: string) => void;
-  selected: string;
+  selected: string; worldName?:"fixed"|"dynamic";
 }) {
+  const frames=frameFor(worldName);
   const material = useMemo(
-    () => new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.73 }),
-    [],
+    () => {
+      const finish = new T.MeshStandardMaterial({vertexColors:true,roughness:.54,metalness:.12});
+      finish.onBeforeCompile = shader => {
+        shader.vertexShader = "attribute float glazing; varying float windowPane;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nwindowPane=glazing;");
+        shader.fragmentShader = "varying float windowPane;\n"+shader.fragmentShader
+          .replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.19,windowPane);")
+          .replace("#include <opaque_fragment>",`float grazing=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
+            outgoingLight+=windowPane*(.05+.24*grazing)*vec3(.48,.67,.8)*${night ? ".12" : "1."};
+            #include <opaque_fragment>`);
+      };
+      return finish;
+    },
+    [night],
   );
+  useEffect(() => () => material.dispose(), [material]);
   const groups = useMemo(() => {
     const out = new Map<
       string,

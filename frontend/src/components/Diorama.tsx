@@ -1,3 +1,5 @@
+import { groundMaterial } from "./surroundings";
+import { PerspectiveCamera } from "@react-three/drei/core/PerspectiveCamera.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei/core/OrbitControls.js";
@@ -10,13 +12,14 @@ import { Actors } from "./Actors";
 
 export type ViewProps = {
   geo: Geometry;
+  worldName?:"fixed"|"dynamic";
   s?: Snapshot;
   night: boolean;
   focus: string;
   mode: string;
   selected: string;
-  inspect: (id: string) => void;
-  laneClick: (id: string) => void;
+  inspect: (id: string,world?:"fixed"|"dynamic") => void;
+  laneClick: (id: string,world?:"fixed"|"dynamic") => void;
   zoom: number;
 };
 export const names: Record<string, string> = {
@@ -24,7 +27,7 @@ export const names: Record<string, string> = {
   J2: "Central hub",
   J3: "East junction",
 };
-function Camera({ focus, zoom }: { focus: string; zoom: number }) {
+function Camera({ focus, zoom, surface }: { focus: string; zoom: number; surface?:HTMLElement }) {
   const controls = useRef<Orbit>(null),
     dest = useRef(new T.Vector3()),
     eye = useRef(new T.Vector3()),
@@ -64,6 +67,7 @@ function Camera({ focus, zoom }: { focus: string; zoom: number }) {
   });
   return (
     <OrbitControls
+      domElement={surface}
       ref={controls}
       makeDefault
       enableDamping
@@ -75,6 +79,23 @@ function Camera({ focus, zoom }: { focus: string; zoom: number }) {
       }}
     />
   );
+}
+function DriverCamera({ s, selected }: { s?: Snapshot; selected: string }) {
+  const camera = useRef<T.PerspectiveCamera>(null);
+  const followed = useRef("");
+  useFrame(() => {
+    if (!camera.current) return;
+    const vehicles = s?.vehicles || [];
+    const v = vehicles.find(v => v.id === selected) || vehicles.find(v => v.id === followed.current) || vehicles[0];
+    if (v) followed.current = v.id;
+    const angle = (v?.angle ?? 90) * Math.PI / 180;
+    const dx = Math.sin(angle), dz = -Math.cos(angle);
+    const x = (v?.x ?? -55) + dx * 0.4, z = -(v?.y ?? 5.45) + dz * 0.4;
+    const height = v?.type === "bus" || v?.type === "truck" ? 2.5 : 1.55;
+    camera.current.position.set(x,height,z);
+    camera.current.lookAt(x + dx * 30,height,z + dz * 30);
+  });
+  return <PerspectiveCamera makeDefault ref={camera} fov={72} near={0.15} far={800}/>;
 }
 function RoadPick({
   l,
@@ -144,7 +165,7 @@ function Fixtures({
             0.43,
             0.43,
             0.4,
-            raw === c ? ["#ff5647", "#ffc63c", "#5de880"][i] : "#43504b",
+            raw === c ? ["#EF4444", "#F59E0B", "#22C55E"][i] : "#43504b",
           );
         }
         if (night)
@@ -166,7 +187,7 @@ function Fixtures({
           0.5,
           0.8,
           0.4,
-          s?.signals[j.id]?.pedWalkActive ? "#368bff" : "#b6433d",
+          s?.signals[j.id]?.pedWalkActive ? "#2563EB" : "#b6433d",
           a,
         );
       }
@@ -226,9 +247,12 @@ function Barricade({ x, y, angle }: { x: number; y: number; angle: number }) {
     </group>
   );
 }
-function World(p: ViewProps & { portal: React.RefObject<HTMLDivElement> }) {
+export function World(p: ViewProps & { portal: React.RefObject<HTMLDivElement>; passiveCamera?:boolean; surface?:HTMLElement; sharedHover?:string; onHover?:(id:string)=>void }) {
   const { geo, s, night } = p,
-    [hover, setHover] = useState("");
+    [localHover, setLocalHover] = useState("");
+  const hover=p.sharedHover??localHover, setHover=p.onHover??setLocalHover;
+  const ground = useMemo(() => groundMaterial(night), [night]);
+  useEffect(() => () => ground.dispose(), [ground]);
   const city = useMemo(() => district(geo, night), [geo, night]);
   useEffect(
     () => () => {
@@ -246,22 +270,23 @@ function World(p: ViewProps & { portal: React.RefObject<HTMLDivElement> }) {
     metric = s?.lanes[hover];
   return (
     <>
-      <color attach="background" args={[night ? "#182a39" : "#e9ede5"]} />
+      <color attach="background" args={[night ? "#182a39" : "#c9dce2"]} />
+      <fog attach="fog" args={[night ? "#182a39" : "#c9dce2", 345, 900]} />
       <ambientLight
-        intensity={night ? 0.56 : 1.05}
+        intensity={night ? 0.56 : .69}
         color={night ? "#abbfed" : "#fff8e8"}
       />
       <hemisphereLight
         args={[
-          night ? "#a9caff" : "#fff9e7",
+          night ? "#a9caff" : "#ecf4ff",
           night ? "#394858" : "#c1c8b4",
-          night ? 0.95 : 1.5,
+          night ? 0.95 : 1.21,
         ]}
       />
       <directionalLight
         position={[-120, 210, -85]}
-        intensity={night ? 0.55 : 2.55}
-        color={night ? "#c4d7ff" : "#fff3d9"}
+        intensity={night ? 0.55 : 2.17}
+        color={night ? "#c4d7ff" : "#fff1de"}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-235}
@@ -271,9 +296,9 @@ function World(p: ViewProps & { portal: React.RefObject<HTMLDivElement> }) {
         shadow-camera-far={550}
         shadow-normalBias={0.06}
       />
-      <mesh position-y={-4.1} rotation-x={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[2000, 2000]} />
-        <meshStandardMaterial color={night ? "#1d3140" : "#e7ebe1"} />
+      <mesh material={ground} position-y={-0.095} rotation-x={-Math.PI / 2} receiveShadow>
+        <planeGeometry args={[3800, 3800]} />
+
       </mesh>
       <primitive object={city} />
       <Fixtures geo={geo} s={s} night={night} />
@@ -313,7 +338,7 @@ function World(p: ViewProps & { portal: React.RefObject<HTMLDivElement> }) {
               <strong>{j.id}</strong>
               {names[j.id]}{" "}
               {sig && (
-                <i className={"ring " + sig.phase.split(" ")[0]}>
+                <i className={"ring " + ({GREEN:"Green",AMBER:"Amber",PED_WALK:"Walk"}[sig.phase] || "All")}>
                   {sig.remaining}
                 </i>
               )}
@@ -341,7 +366,7 @@ function World(p: ViewProps & { portal: React.RefObject<HTMLDivElement> }) {
           })}
       {s && (
         <Actors
-          s={s}
+          s={s} worldName={p.worldName}
           night={night}
           selected={p.selected}
           inspect={(id) => {
@@ -355,7 +380,7 @@ function World(p: ViewProps & { portal: React.RefObject<HTMLDivElement> }) {
       {Object.entries(s?.blocks || {}).map(([id, v]) => (
         <Barricade key={id} {...v} />
       ))}
-      <Camera focus={p.focus} zoom={p.zoom} />
+      {p.passiveCamera ? null : p.focus === "Driver" ? <DriverCamera s={s} selected={p.selected} /> : <Camera focus={p.focus} zoom={p.zoom} surface={p.surface} />}
     </>
   );
 }

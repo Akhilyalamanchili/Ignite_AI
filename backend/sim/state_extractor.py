@@ -1,4 +1,5 @@
-from collections import defaultdict
+from collections import defaultdict, deque
+import math
 from math import hypot
 from typing import TypedDict
 import traci.constants as C
@@ -22,9 +23,15 @@ class Extractor:
     def __init__(self,geometry):
         self.geo=geometry
         self.active={}
+        self.completed_waits=[]
+        self.exit_window=deque()
+        self.peaks=defaultdict(int)
+        self.ped_waits={}
+        self.lengths={l["id"]:l["length"] for l in geometry["lanes"]}
         self.departed=self.arrived=self.exited_wait=self.exited_pcu=self.max_queue=0
 
-    def read(self,conn,blocks,tick):
+    def read(self,conn,blocks,tick,pending=None):
+        pending={} if pending is None else pending
         vehicles,peds=[],[]
         by_lane=defaultdict(list)
         new=set(conn.simulation.getDepartedIDList())
@@ -35,6 +42,8 @@ class Extractor:
         for id in conn.simulation.getArrivedIDList():
             if id in self.active:
                 wait,pcu=self.active.pop(id)
+                self.completed_waits.append(wait)
+                self.exit_window.append((tick,pcu))
                 self.exited_wait+=wait
                 self.exited_pcu+=pcu
                 self.arrived+=1
@@ -44,7 +53,7 @@ class Extractor:
                 continue
             x,y=data[C.VAR_POSITION]
             speed=data[C.VAR_SPEED]
-            wait=self.active.get(id,(0,0))[0]+int(speed<.1)
+            wait=self.active.get(id,(pending.pop(id,0),0))[0]+int(speed<.5)
             self.active[id]=(wait,PCU[cls])
             v=dict(id=id,type=cls,pcu=PCU[cls],x=x,y=y,angle=data[C.VAR_ANGLE],speed=speed,edgeId=data[C.VAR_ROAD_ID],laneId=data[C.VAR_LANE_ID],lanePos=data[C.VAR_LANEPOSITION],waitTime=wait,isBraking=data[C.VAR_ACCELERATION]<-.4,isNew=id in new,routeId=data[C.VAR_ROUTE_ID])
             vehicles.append(v)
@@ -77,4 +86,33 @@ class Extractor:
             corridors[edge]=round(min(1,max(ratios,default=0)),3)
         self.max_queue=max(self.max_queue,max(m["rawQueue"] for m in approaches.values()))
         stats=dict(totalSpawned=self.departed,totalArrived=self.arrived,throughputVehPerMin=round(60*self.arrived/max(1,tick),2),throughputPcuPerMin=round(60*self.exited_pcu/max(1,tick),2),avgWaitAll=round((self.exited_wait+sum(w for w,_ in self.active.values()))/max(1,self.departed),2),maxQueueOverall=self.max_queue)
-        return dict(tick=tick,vehicles=vehicles,pedestrians=peds,lanes=lanes,approaches=approaches,corridors=corridors,stats=stats)
+        while self.exit_window and self.exit_window[0][0]<=tick-60:
+            self.exit_window.popleft()
+        waits=sorted(self.completed_waits+[w for w,_ in self.active.values()]+list(pending.values()))
+        platoons=defaultdict(int)
+        for v in vehicles:
+            if v["edgeId"] in corridors and v["speed"]>.5 and self.lengths.get(v["laneId"],1e6)-v["lanePos"]<=80:
+                platoons[v["laneId"]]+=1
+        ped_demand={}
+        for ped in peds:
+            wait=ped["waitingTime"]
+            self.ped_waits[ped["id"]]=self.ped_waits.get(ped["id"],0)+int(wait>0)
+            edge=ped["edgeId"]
+            tls=edge.split("_")[0].lstrip(":") if edge.startswith(":") else edge.split("-")[-1]
+            if wait>0 and tls in self.geo["junctions"]:
+                ped_demand[tls]=max(ped_demand.get(tls,0),wait)
+        for edge,m in approaches.items():
+            self.peaks[edge]=max(self.peaks[edge],m["rawQueue"])
+            m["maxQueue"]=self.peaks[edge]
+        for edge in corridors:
+            if approaches[edge]["isBlocked"]: corridors[edge]=1.
+        stats.update(avgWaitAll=round(sum(waits)/max(1,len(waits)),2),
+                     p95WaitSec=waits[max(0,math.ceil(.95*len(waits))-1)] if waits else 0,
+                     maxWaitSec=max(waits,default=0),pendingEntry=len(pending),pendingEntryWait=sum(pending.values()),
+                     rollingVehPerMin=len(self.exit_window),rollingPcuPerMin=sum(p for _,p in self.exit_window),
+                     activeQueueVeh=sum(m["rawQueue"] for m in approaches.values()),
+                     activeQueuePcu=sum(m["pcuQueue"] for m in approaches.values()),
+                     avgPedWaitSec=round(sum(self.ped_waits.values())/max(1,len(self.ped_waits)),2),
+                     maxPedWaitSec=max(self.ped_waits.values(),default=0))
+        stats["avgWaitSec"]=stats["avgWaitAll"]
+        return dict(platoons=dict(platoons),pedDemand=ped_demand,tick=tick,vehicles=vehicles,pedestrians=peds,lanes=lanes,approaches=approaches,corridors=corridors,stats=stats)

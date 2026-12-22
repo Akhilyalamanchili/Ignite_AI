@@ -1,7 +1,50 @@
+import { approachMarkings, asphaltFinish } from "./roads";
+import { garden, shadeTree } from "./landscape";
+import { surroundings } from "./surroundings";
 // All procedural geometry is batched by primitive. Heading zero faces local -Z.
 import * as T from "three";
 import type { Geometry, Point, Lane } from "../types/sim";
+function coachwork(sections: number[][]) {
+  const vertices: number[] = [], indices: number[] = [];
+  for (const [z,width,bottom,top] of sections) {
+    const bevel = Math.min(.09,(top-bottom)/3);
+    for (const [x,y] of [[-.82,bottom],[-1,bottom+bevel],[-1,top-bevel],[-.8,top],[.8,top],[1,top-bevel],[1,bottom+bevel],[.82,bottom]])
+      vertices.push(x*width/2,y,z);
+  }
+  for(let j=0;j+1<sections.length;j++) for(let k=0;k<8;k++) {
+    const a=8*j+k,b=8*j+(k+1)%8;
+    indices.push(a,a+8,b,b,a+8,b+8);
+  }
+  const end=8*(sections.length-1);
+  for(let k=1;k<7;k++) indices.push(0,k,k+1,end,end+k+1,end+k);
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+function leafCluster() {
+  const geometry = new T.IcosahedronGeometry(.5, 2);
+  const points = geometry.getAttribute("position");
+  const shades: number[] = [];
+  for (let i=0;i<points.count;i++) {
+    const x=points.getX(i), y=points.getY(i), z=points.getZ(i);
+    const grain=Math.sin(x*26+y*17)*Math.cos(z*21-x*11);
+    const scale=1+.13*grain;
+    points.setXYZ(i,x*scale,y*scale,z*scale);
+    const tone=.78+.18*y+.12*grain;
+    shades.push(tone,tone,tone);
+  }
+  geometry.setAttribute("color",new T.Float32BufferAttribute(shades,3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
 const primitives = {
+  leaves: leafCluster(),
+  roof: new T.ConeGeometry(.7071,1,4).rotateY(Math.PI/4),
+  body: coachwork([[-.5,.82,-.35,.12],[-.43,.98,-.47,.29],[-.2,1,-.5,.46],[.27,1,-.5,.46],[.45,.96,-.44,.29],[.5,.85,-.32,.18]]),
+  cabin: coachwork([[-.5,.96,-.5,-.39],[-.24,.83,-.5,.43],[.2,.83,-.5,.5],[.5,.95,-.5,-.32]]),
+  tire: new T.CylinderGeometry(.5,.5,1,16).rotateZ(Math.PI/2),
   box: new T.BoxGeometry(),
   ball: new T.IcosahedronGeometry(0.5, 1),
   cylinder: new T.CylinderGeometry(0.5, 0.5, 1, 10),
@@ -52,7 +95,7 @@ export class Batch {
     ][]) {
       const mesh = new T.InstancedMesh(
         primitives[kind],
-        new T.MeshStandardMaterial({ roughness: 0.86 }),
+        new T.MeshStandardMaterial({ roughness: 0.86, vertexColors: kind === "leaves" }),
         parts.length,
       );
       parts.forEach((p, i) => {
@@ -104,6 +147,7 @@ function polygon(
     new T.ShapeGeometry(s),
     new T.MeshStandardMaterial({ color, side: T.DoubleSide }),
   );
+  if (color === asphalt) asphaltFinish(mesh.material);
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.y = height;
   mesh.receiveShadow = true;
@@ -115,9 +159,7 @@ export function district(g: Geometry, night: boolean) {
   const group = new T.Group(),
     b = new Batch(),
     roads = new Batch();
-  b.box(0, -2.8, 0, 428, 2.5, 170, "#a49b86");
-  b.box(0, -1.45, 0, 428, 1.3, 170, "#d5c6a9");
-  b.box(0, -0.44, 0, 428, 0.8, 170, "#b9ca96");
+  surroundings(g, b, roads, night);
   for (const l of g.lanes) {
     segment(
       roads,
@@ -129,7 +171,7 @@ export function district(g: Geometry, night: boolean) {
       asphalt,
     );
     if (l.index === 1) {
-      for (let i = 2; i < l.length - 3; i += 7)
+      for (let i = 2; i < l.length - (l.junction in g.junctions ? 18 : 3); i += 7)
         segment(
           b,
           along(l, i / l.length, -1.6),
@@ -139,6 +181,8 @@ export function district(g: Geometry, night: boolean) {
           0.023,
           paint,
         );
+      if (l.junction in g.junctions)
+        segment(b,along(l,1-15/l.length,-1.6),along(l,1,-1.6),.14,.025,.023,paint);
       segment(
         b,
         along(l, 0, 1.52),
@@ -146,7 +190,7 @@ export function district(g: Geometry, night: boolean) {
         0.11,
         0.025,
         0.024,
-        "#e6cf9c",
+        "#dedbcf",
       );
     } else {
       segment(
@@ -158,23 +202,8 @@ export function district(g: Geometry, night: boolean) {
         0.025,
         "#e3cb84",
       );
-      if (l.junction in g.junctions) {
-        const p = along(l, 0.86),
-          a = -Math.atan2(...l.tangent);
-        b.box(p[0], 0.027, -p[1], 0.2, 0.025, 2.3, paint, a);
-        for (const s of [-1, 1])
-          b.box(
-            p[0] + s * Math.cos(a) * 0.25 - Math.sin(a) * 0.69,
-            0.03,
-            -p[1] - s * Math.sin(a) * 0.25 - Math.cos(a) * 0.69,
-            0.16,
-            0.025,
-            0.82,
-            paint,
-            a + s * 0.65,
-          );
-      }
     }
+    approachMarkings(b,l,g);
     if (l.junction in g.junctions)
       segment(
         b,
@@ -217,7 +246,7 @@ export function district(g: Geometry, night: boolean) {
         0.24,
         0.25,
         0.03,
-        "#e2c355",
+        "#d6b973",
       );
       segment(
         b,
@@ -260,26 +289,37 @@ export function district(g: Geometry, night: boolean) {
         ang,
       );
   }
+  const gardenLot = (i: number) => (i * 13 + 3) % 17 < 4;
   const walls = [
-      "#ebd9bb",
-      "#e6ccae",
-      "#c9d6cf",
-      "#e6d7c9",
-      "#cfbba8",
-      "#d9dadd",
+      "#d6bb95", "#bb8469", "#8aa89e", "#d4c7aa", "#a8b9bc", "#d4a68d", "#bba971",
     ],
     awn = ["#bb6947", "#4a8b80", "#c49c55", "#7c95a2"];
+  // Give buildings paved frontages and access to the nearest street.
+  for (const [x,y] of g.anchors.buildings) {
+    let distance = Infinity;
+    let entrance: Point = [x,y];
+    for (const l of g.sidewalks) {
+      const [sx,sy]=l.shape[0], [dx,dy]=l.tangent;
+      const t=Math.max(0, Math.min(l.length,(x-sx)*dx+(y-sy)*dy));
+      const point: Point=[sx+t*dx,sy+t*dy];
+      const gap=Math.hypot(x-point[0],y-point[1]);
+      if(gap<distance) {distance=gap; entrance=point;}
+    }
+    segment(b,[x,y],entrance,distance>25 ? 3.8 : 2.7,.06,-.035,"#b4aa96");
+    b.box(x,-.045,-y,17,.08,14,"#bbaf99");
+  }
   g.anchors.buildings.forEach(([x, y], i) => {
+    if (gardenLot(i)) { garden(b,x,-y,i); return; }
     const z = -y,
       w = 10 + ((i * 7) % 6),
       d = 8 + ((i * 3) % 5),
       floors = 1 + ((i * 13) % 3),
       h = 3.1 * floors + 1.2,
-      c = walls[i % walls.length];
+      c = walls[(i * 11 + Math.floor(i/5)) % walls.length];
     b.box(x, 0.18, z, w + 2, 0.42, d + 2, "#ddd3be");
     b.box(x, h / 2 + 0.3, z, w, h, d, c);
     b.box(x, h + 0.35, z, w + 0.55, 0.4, d + 0.55, "#ede2cf");
-    b.box(x, h + 0.58, z, w - 0.65, 0.14, d - 0.65, "#aaa398");
+    b.box(x, h + 0.58, z, w - 0.65, 0.14, d - 0.65, ["#968875","#897a70","#969993","#a78270"][i%4]);
     for (const side of [-1, 1]) {
       b.box(x, h + 0.8, z + (side * d) / 2, w + 0.1, 0.65, 0.25, c);
       b.box(x + (side * w) / 2, h + 0.8, z, 0.25, 0.65, d, c);
@@ -296,7 +336,7 @@ export function district(g: Geometry, night: boolean) {
             1.64,
             1.35,
             0.14,
-            night && i % 3 === 0 ? "#ffd780" : "#627674",
+            night && (i+k+f)%3 === 0 ? "#ffd391" : ["#425b64","#526d71","#657c7e"][(i+f+k+1)%3],
           );
           b.box(wx, wy, wz + side * 0.2, 0.09, 1.4, 0.08, c);
         }
@@ -313,6 +353,16 @@ export function district(g: Geometry, night: boolean) {
         );
       b.box(x + side * (w / 2 + 0.03), h * 0.58, z, 0.1, 1.5, 2.2, "#657b7a");
     }
+    if (floors < 3 && i % 4 === 1) {
+      b.part("roof", x, h+1.85, z, w+1.25, 2.85, d+1.25, ["#985d47","#ad7353","#825849"][i%3]);
+      return;
+    }
+    if (i % 4 === 2) {
+      for (let n=0;n<3;n++) {
+        b.box(x-w*.23+n*1.1,h+.8,z+d*.18,1,.15,2.1,"#3f5969");
+        b.box(x-w*.23+n*1.1,h+.89,z+d*.18,1,.025,.05,"#90a3a7");
+      }
+    }
     b.box(x + w * 0.22, h + 1.22, z - d * 0.15, 2.8, 1.6, 2.3, "#d4c5b0");
     if (i % 3 === 0)
       b.part(
@@ -327,24 +377,7 @@ export function district(g: Geometry, night: boolean) {
       );
   });
   g.anchors.trees.forEach(([x, y], i) => {
-    const z = -y,
-      size = 4.2 + ((i * 17) % 26) / 10;
-    b.part("cylinder", x, 0.23, z, 2.2, 0.45, 2.2, "#c9bd99");
-    b.part("cylinder", x, 2.1, z, 0.6, 4, 0.6, "#7c5a43");
-    for (let k = 0; k < 5; k++) {
-      const a = k * 2.39 + i;
-      b.part(
-        "ball",
-        x + Math.cos(a) * size * 0.21,
-        3.2 + size * 0.25 + k * 0.29,
-        z + Math.sin(a) * size * 0.21,
-        size * 0.77,
-        size * (0.66 + k * 0.022),
-        size * 0.77,
-        ["#669452", "#77a65e", "#84b36b", "#92bc72", "#79a75c"][k],
-        a,
-      );
-    }
+    shadeTree(b,x,-y,i,4.9+((i*17)%31)/10);
   });
   for (const l of g.sidewalks.filter((l) => l.junction in g.junctions)) {
     const p = along(l, 0.97, 0.55),
@@ -358,22 +391,7 @@ export function district(g: Geometry, night: boolean) {
   const roadSurface = roads.make();
   roadSurface.traverse((mesh) => {
     if (!(mesh instanceof T.InstancedMesh)) return;
-    mesh.material.onBeforeCompile = (
-      shader: T.WebGLProgramParametersWithUniforms,
-    ) => {
-      shader.vertexShader =
-        "varying vec2 roadPoint;\n" +
-        shader.vertexShader.replace(
-          "#include <project_vertex>",
-          "#include <project_vertex>\nroadPoint=(instanceMatrix*vec4(transformed,1.)).xz;",
-        );
-      shader.fragmentShader =
-        "varying vec2 roadPoint;\n" +
-        shader.fragmentShader.replace(
-          "#include <color_fragment>",
-          "#include <color_fragment>\nfloat grain=fract(sin(dot(floor(roadPoint*14.),vec2(12.9898,78.233)))*43758.5453); diffuseColor.rgb *= 0.94+0.12*grain;",
-        );
-    };
+    asphaltFinish(mesh.material);
   });
   group.add(roadSurface, b.make());
   return group;

@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
 import type { Point, Pose } from "../types/sim";
 import type { ViewProps } from "./Diorama";
-import { frames } from "../store/useSimStore";
-export function Schematic(p: ViewProps) {
+import { frameFor } from "../store/useSimStore";
+export function Schematic(p: ViewProps & {sharedHover?:string; onHover?:(lane:string)=>void}) {
   const ref = useRef<HTMLCanvasElement>(null),
     hits = useRef<{ x: number; y: number; id: string; vehicle: boolean }[]>([]);
   useEffect(() => {
+    const frames=frameFor(p.worldName);
     const el = ref.current!,
       ctx = el.getContext("2d")!;
     let handle = 0;
@@ -60,7 +61,7 @@ export function Schematic(p: ViewProps) {
       for (const l of p.geo.lanes) {
         path(
           l.shape,
-          p.s?.blocks[l.id] ? "#dd8a4b" : "#4c575b",
+          p.sharedHover===l.id?"#57bdb2":p.s?.blocks[l.id] ? "#F97316" : "#4c575b",
           l.width - 0.07,
         );
         const [a, b] = [xy(l.shape[0]), xy(l.stopLine)];
@@ -121,7 +122,7 @@ export function Schematic(p: ViewProps) {
           if (!l) continue;
           const [sx, sy] = xy(l.stopLine);
           ctx.fillStyle =
-            { g: "#4ede8a", y: "#f4bc41", r: "#f26a60" }[
+            { g: "#22C55E", y: "#F59E0B", r: "#EF4444" }[
               sig?.stateStr[Number(i)]?.toLowerCase() || "r"
             ] || "#f26a60";
           ctx.fillRect(sx - 2, sy - 2, 4, 4);
@@ -137,6 +138,17 @@ export function Schematic(p: ViewProps) {
       ref={ref}
       aria-label="Live two-dimensional corridor schematic"
       className="schematic"
+      onPointerLeave={()=>p.onHover?.("")}
+      onPointerMove={e=>{
+        if(!p.onHover)return;
+        const r=e.currentTarget.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+        let closest="",distance=7;
+        for(const hit of hits.current){
+          const d=Math.hypot(hit.x-x,hit.y-y);
+          if(!hit.vehicle&&d<distance){distance=d;closest=hit.id}
+        }
+        p.onHover(closest);
+      }}
       onClick={(e) => {
         const r = e.currentTarget.getBoundingClientRect(),
           x = e.clientX - r.left,
