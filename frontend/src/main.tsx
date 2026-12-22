@@ -3,6 +3,9 @@ import { MentorDemo } from "./components/MentorDemo";
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  Presentation,
+  Eraser,
+  ListOrdered,
   Activity,
   ArrowUpRight,
   Box,
@@ -42,6 +45,7 @@ import { Schematic } from "./components/Schematic";
 import { Drawer } from "./components/Drawer";
 import { useSim, connect, command } from "./store/useSimStore";
 import "./style.css";
+import "./dashboard.css";
 class GraphicsBoundary extends Component<
   { children: ReactNode; fallback: ReactNode },
   { failed: boolean }
@@ -67,7 +71,7 @@ function App() {
     [flat, setFlat] = useState(false),
     [drawer, setDrawer] = useState(false),
     [focus, setFocus] = useState("Overview"),
-    [zoom, setZoom] = useState(1),
+    [zoom, setZoom] = useState(1.75),
     [mode, setMode] = useState("Inspect"),
     [selected, inspect] = useState(""),
     [inspectedWorld,setInspectedWorld] = useState<"fixed"|"dynamic">("dynamic"),
@@ -145,8 +149,8 @@ function App() {
     {
       title: "Queued vehicles",
       value: s ? queues[0] : undefined,
-      unit: s ? queues[1] + " PCU" : "PCU",
-      Icon: ChartNoAxesColumnIncreasing,
+      unit: "veh",
+      Icon: ListOrdered,
       color: "coral",
     },
     {
@@ -171,25 +175,23 @@ function App() {
       }
     >
       <header>
-        <div className="brandmark">
-          <svg viewBox="0 0 34 34" fill="none" aria-hidden="true">
-            <path
-              d="M5 24L13 16H21L29 8M5 16L12 9H19M14 25H21L29 17"
-              stroke="currentColor"
-              strokeWidth="3.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+        <div className="brandLogo">
+          <svg className="brandLogoFilters" width="0" height="0" aria-hidden="true">
+            <defs>
+              <filter id="flowsense-night" colorInterpolationFilters="sRGB">
+                <feColorMatrix type="matrix" values="
+                   .05 0 0 0 .95
+                  -.47 0 .47 0 .93
+                  -.88 0 .88 0 .88
+                   0 0 -1.06 0 1" />
+              </filter>
+            </defs>
           </svg>
+          <img src="/flowsense-logo.png" alt="FlowSense" />
         </div>
-        <strong className="brand">FlowSense</strong>
-        <span className="module">
-          M2 <i /> Dual SUMO
-        </span>
-        <span className="vline" />
-        <span className="labname">Traffic optimization lab</span>
+        <span className="module">M2 / Dual SUMO</span>
         <div className="headerRight">
-          <button className="mentorLaunch" disabled={!geo} onClick={()=>setMentor(true)}>Mentor demo</button>
+
           <span
             className={
               "connection " + (live && s?.control.playing ? "online" : "")
@@ -198,7 +200,7 @@ function App() {
             <i />
             {live
               ? s?.control.playing
-                ? <><span style={{color:"#D95F4B"}}>●</span> Fixed <span style={{color:"#0D9488"}}>●</span> Dynamic</>
+                ? <><span style={{color:"#23ad80"}}>●</span> Fixed <span style={{color:"#23ad80"}}>●</span> Dynamic</>
                 : "Paused"
               : "Connecting"}
           </span>
@@ -209,8 +211,9 @@ function App() {
             title={night ? "Daylight" : "Night mode"}
             onClick={() => setNight(!night)}
           >
-            {night ? <Moon /> : <Sun />}
+            {night ? <Sun /> : <Moon />}
           </button>
+          <button className="mentorLaunch" disabled={!geo} onClick={()=>setMentor(true)}><Presentation/> Mentor demo</button>
           <button
             className={"controlBtn " + (drawer ? "active" : "")}
             onClick={() => setDrawer(!drawer)}
@@ -223,21 +226,16 @@ function App() {
       {mentor && geo && <MentorDemo geo={geo} close={()=>setMentor(false)} />}
       <main>
         <div className="titleRow">
-          <div>
-            <div className="breadcrumb">
-              Simulation lab <span>/</span> Module 02
-            </div>
-            <h1>
-              Corridor simulation
-              <span className="baseline">
-                <i /> {comparing?"Dual control":viewMode}
-              </span>
-            </h1>
-          </div>
+          <select className="viewModeSelect" aria-label="View mode" value={viewMode} onChange={e => {
+            const nextMode = e.target.value;
+            setViewMode(nextMode);
+            setFlat(nextMode === "2D Compare");
+            if (nextMode.includes("Compare") && focus === "Driver") setFocus("Overview");
+          }}>
+            {["Split Compare", "Dynamic Focus", "Fixed Focus", "2D Compare"].map(mode => <option key={mode}>{mode}</option>)}
+          </select>
+          <h1>Corridor simulation</h1>
           <div className="playback">
-            <select aria-label="View mode" value={viewMode} onChange={e=>{setViewMode(e.target.value);setFlat(e.target.value==="2D Compare");if(e.target.value.includes("Compare")&&focus==="Driver")setFocus("Overview")}}>
-              {["Split Compare","Dynamic Focus","Fixed Focus","2D Compare"].map(m=><option key={m}>{m}</option>)}
-            </select>
             <div className="tick">
               <Clock3 />
               <span>
@@ -297,30 +295,26 @@ function App() {
               onClick={() => command("STEP_ONCE")}
             >
               <SkipForward />
-              +1 Step
+              Step
             </button>
           </div>
         </div>
+        <section className="telemetry" aria-label="Live corridor metrics">
+          {metrics.map(({title,value,unit,Icon}) => <div className="metric" key={title}>
+            <small><Icon/> {title}</small><strong>{value ?? "—"} <em>{unit}</em></strong>
+          </div>)}
+        </section>
         <div className="workspace" ref={view}>
-          <div className="viewport">
-            {vp &&
-              (comparing && dual ? <GraphicsBoundary fallback={<Compare p={vp} dual={dual} flat/>}><Compare p={vp} dual={dual} flat={flat}/></GraphicsBoundary> : flat ? (
-                <Schematic {...vp} />
-              ) : (
-                <GraphicsBoundary fallback={<Schematic {...vp} />}>
-                  <Diorama {...vp} />
-                </GraphicsBoundary>
-              ))}
             <div className="viewHeader">
               <div className="cameraGroup">
-                <Focus size={15} />
+
                 {cameras.map((c, i) => (
                   <button
                     key={c}
                     className={c === focus ? "chosen" : ""}
                     onClick={() => {
                       setFocus(c);
-                      setZoom(1);
+                      setZoom(c === "Overview" ? 1.75 : 1);
                     }}
                   >
                     {
@@ -332,7 +326,7 @@ function App() {
                 ))}
               </div>
               <div className="viewGroup">
-                <button className={focus==="Driver"?"chosen":""} disabled={!s?.vehicles.length} onClick={()=>{setFlat(false);if(comparing)setViewMode("Dynamic Focus");setFocus("Driver")}}>Driver view</button>
+                <button className={focus==="Driver"?"chosen":""} disabled={!s?.vehicles.length} onClick={()=>{setFlat(false);if(comparing)setViewMode("Dynamic Focus");setFocus("Driver")}}><CarFront/>Driver view</button>
                 <button
                   className={!flat ? "chosen" : ""}
                   onClick={() => {setFlat(false);if(comparing)setViewMode("Split Compare")}}
@@ -349,6 +343,17 @@ function App() {
                 </button>
               </div>
             </div>
+          <div className="viewport">
+            <div className="mapSurface">
+              {vp &&
+                (comparing && dual ? <GraphicsBoundary fallback={<Compare p={vp} dual={dual} flat/>}><Compare p={vp} dual={dual} flat={flat}/></GraphicsBoundary> : flat ? (
+                  <Schematic {...vp} />
+                ) : (
+                  <GraphicsBoundary fallback={<Schematic {...vp} />}>
+                    <Diorama {...vp} />
+                  </GraphicsBoundary>
+                ))}
+            </div>
             {!live && (
               <div className="connectionBar" role="status">
                 <Radio size={15} />
@@ -362,8 +367,7 @@ function App() {
             )}
             <div className="viewportBottom">
               <div className="legend">
-                <span className="liveIcon" />
-                <strong>Signal state</strong>
+
                 <span>
                   <i className="green" />
                   Go
@@ -434,19 +438,6 @@ function App() {
             {drawer && geo && (
               <Drawer geo={geo} s={s} close={() => setDrawer(false)} />
             )}
-          </div>
-          <div className="sceneCaption">
-            <div>
-              <span className="coordIcon">
-                <Route size={15} />
-              </span>
-              <strong>Arterial corridor</strong>
-              <span className="captionLine" />3 connected junctions{" "}
-              <span className="dot">·</span> Left-hand traffic
-            </div>
-            <span>
-              <MousePointer2 size={13} /> {focus === "Driver" ? "Following a vehicle · Select Overview to return" : "Drag to orbit · Scroll to zoom"}
-            </span>
           </div>
         </div>
         <div className="dock">
@@ -529,36 +520,13 @@ function App() {
                 disabled={!Object.keys(s?.blocks || {}).length}
                 onClick={() => command("CLEAR_ALL_BLOCKS")}
               >
-                <RotateCcw />
+                <Eraser />
                 Clear blocks
               </button>
             </div>
           </div>
         </div>
-        <section className="telemetry">
-          <div className="teleTitle">
-            <span className="pulse">
-              <Activity />
-            </span>
-            <div>
-              <h3>Live telemetry</h3>
-              <small>Corridor-wide metrics</small>
-            </div>
-          </div>
-          {metrics.map(({ title, value, unit, Icon, color }) => (
-            <div className="metric" key={title}>
-              <span className={"metricIcon " + color}>
-                <Icon />
-              </span>
-              <div>
-                <small>{title}</small>
-                <strong>
-                  {value ?? "—"} <em>{unit}</em>
-                </strong>
-              </div>
-            </div>
-          ))}
-        </section>
+
       </main>
     </div>
   );

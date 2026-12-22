@@ -534,7 +534,11 @@ h1 {
   background: radial-gradient(ellipse at center, #20262e, #15191f);
 }
 
-.viewport > div:first-child canvas {
+.mapSurface {
+  position: absolute;
+  inset: 0;
+}
+.mapSurface canvas {
   touch-action: none;
 }
 
