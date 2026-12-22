@@ -76,6 +76,8 @@ The headless integration test recompiles the network, checks left-hand geometry 
 
 ## Graph MAPPO research controller
 
+Trained checkpoints are local artifacts and the `models/` directory is excluded from Git. Keep `models/graph_mappo.pt` on the machine running the backend. On a fresh clone, copy the trained checkpoint from a separate trusted backup or train a new one using the command below. The adaptive and capacity-aware pressure controllers can run without trained weights.
+
 The capacity-aware Graph MAPPO controller uses the existing SUMO engine and traffic network directly for accelerated headless training. See [the architecture, reward design, curriculum, results and run commands](docs/GRAPH_MAPPO.md), [the measured performance report](docs/PERFORMANCE.md) and [the continuation handoff](CONTINUE.md). Select **Graph MAPPO · trained** or **Capacity-aware max pressure** in Controls → Algorithm. Different phase inventories start a new paired comparison using the same configured demand.
 
 ```sh

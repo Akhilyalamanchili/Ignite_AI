@@ -6,7 +6,7 @@ The user approved all milestones for the adaptive multi-intersection traffic con
 
 - Architecture, math, safety constraints, feature schema, config, training commands: [docs/GRAPH_MAPPO.md](docs/GRAPH_MAPPO.md)
 - Actual experimental results, limitations, confidence intervals and figures: [docs/PERFORMANCE.md](docs/PERFORMANCE.md)
-- Selected inference and resumable checkpoint: models/graph_mappo.pt (same weights as models/graph_mappo_service.pt).
+- Selected local inference and resumable checkpoint: models/graph_mappo.pt (same weights as models/graph_mappo_service.pt). The models/ directory is Git-ignored; copy the checkpoint separately to any fresh clone.
 - Final training volume across experiments: 256 episodes, 106,800 simulated seconds (29.67 hours).
 - Final tests: 168 corridor regression runs, 36 nine-intersection generalization runs, 36 previously unused-seed stress runs.
 - Test verification: 15 Python tests passed; TypeScript/Vite build passed; Gymnasium API and integrated controller switching/emergency vehicles exercised.

@@ -55,6 +55,8 @@ Initial reward is the negative weighted sum with weights 0.45, 0.35, 0.12 and 0.
 
 ## Reproduce
 
+The `models/` directory is excluded from Git. Store trained checkpoints separately and copy `graph_mappo.pt` into a local `models/` directory before selecting MAPPO in a fresh clone. The training script creates its output directory automatically.
+
 From the project root:
 
 ```sh
