@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<additional>
+  <tlLogic id="J1" type="static" programID="0" offset="0">
+    <phase duration="37" state="gGGgrrrrgGGgrrrrrGrG" />
+    <phase duration="5" state="gGGgrrrrgGGgrrrrrrrr" />
+    <phase duration="3" state="yyyyrrrryyyyrrrrrrrr" />
+    <phase duration="37" state="rrrrgGGgrrrrgGGgGrGr" />
+    <phase duration="5" state="rrrrgGGgrrrrgGGgrrrr" />
+    <phase duration="3" state="rrrryyyyrrrryyyyrrrr" />
+  </tlLogic>
+  <tlLogic id="J2" type="static" programID="0" offset="0">
+    <phase duration="12" state="gGGggrrrrrrrrrrGGGGgrrrrrrrrrG" />
+    <phase duration="5" state="gGGggrrrrrrrrrrGGGGgrrrrrrrrrr" />
+    <phase duration="3" state="yyyggrrrrrrrrrryyyygrrrrrrrrrr" />
+    <phase duration="6" state="rrrGGrrrrrrrrrrrrrrGrrrrrrrrrr" />
+    <phase duration="3" state="rrryyrrrrrrrrrrrrrryrrrrrrrrrr" />
+    <phase duration="12" state="rrrrrgGGggrrrrrrrrrrGGGGgGrrrr" />
+    <phase duration="5" state="rrrrrgGGggrrrrrrrrrrGGGGgrrrrr" />
+    <phase duration="3" state="rrrrryyyggrrrrrrrrrryyyygrrrrr" />
+    <phase duration="6" state="rrrrrrrrGGrrrrrrrrrrrrrrGrrrrr" />
+    <phase duration="3" state="rrrrrrrryyrrrrrrrrrrrrrryrrrrr" />
+    <phase duration="1" state="rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr" />
+    <phase duration="12" state="rrrrrrrrrrgGGGgrrrrrrrrrrrGrGr" />
+    <phase duration="5" state="rrrrrrrrrrgGGGgrrrrrrrrrrrrrrr" />
+    <phase duration="3" state="rrrrrrrrrryyyyyrrrrrrrrrrrrrrr" />
+    <phase duration="1" state="rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr" />
+    <phase duration="5" state="rrrrrrrrrrrrrrrrrrrrrrrrrGGGGG" />
+    <phase duration="5" state="rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr" />
+  </tlLogic>
+  <tlLogic id="J3" type="static" programID="0" offset="0">
+    <phase duration="37" state="gGGgrrrrgGGgrrrrrGrG" />
+    <phase duration="5" state="gGGgrrrrgGGgrrrrrrrr" />
+    <phase duration="3" state="yyyyrrrryyyyrrrrrrrr" />
+    <phase duration="37" state="rrrrgGGgrrrrgGGgGrGr" />
+    <phase duration="5" state="rrrrgGGgrrrrgGGgrrrr" />
+    <phase duration="3" state="rrrryyyyrrrryyyyrrrr" />
+  </tlLogic>
+</additional>

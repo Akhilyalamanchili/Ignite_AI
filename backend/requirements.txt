@@ -1,0 +1,7 @@
+eclipse-sumo>=1.24,<2
+traci>=1.24,<2
+sumolib>=1.24,<2
+fastapi>=0.120,<1
+uvicorn[standard]>=0.35,<1
+websockets>=15
+pydantic>=2

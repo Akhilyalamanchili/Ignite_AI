@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<edges>
+  <edge id="W-J1" type="urban" shape="-212.0,0.65 -130.0,0.65" from="W" to="J1" />
+  <edge id="J1-W" type="urban" shape="-130.0,-0.65 -212.0,-0.65" from="J1" to="W" />
+  <edge id="J1-J2" type="urban" shape="-130.0,0.65 0.0,0.65" from="J1" to="J2" />
+  <edge id="J2-J1" type="urban" shape="0.0,-0.65 -130.0,-0.65" from="J2" to="J1" />
+  <edge id="J2-J3" type="urban" shape="0.0,0.65 130.0,0.65" from="J2" to="J3" />
+  <edge id="J3-J2" type="urban" shape="130.0,-0.65 0.0,-0.65" from="J3" to="J2" />
+  <edge id="J3-E" type="urban" shape="130.0,0.65 212.0,0.65" from="J3" to="E" />
+  <edge id="E-J3" type="urban" shape="212.0,-0.65 130.0,-0.65" from="E" to="J3" />
+  <edge id="NE-J2" type="urban" shape="60.45961940777126,59.54038059222874 0.4596194077712559,-0.4596194077712559" from="NE" to="J2" />
+  <edge id="J2-NE" type="urban" shape="-0.4596194077712559,0.4596194077712559 59.54038059222874,60.45961940777126" from="J2" to="NE" />
+  <edge id="N1-J1" type="urban" shape="-129.35,82.0 -129.35,0.0" from="N1" to="J1" />
+  <edge id="J1-N1" type="urban" shape="-130.65,0.0 -130.65,82.0" from="J1" to="N1" />
+  <edge id="S1-J1" type="urban" shape="-130.65,-82.0 -130.65,0.0" from="S1" to="J1" />
+  <edge id="J1-S1" type="urban" shape="-129.35,0.0 -129.35,-82.0" from="J1" to="S1" />
+  <edge id="N2-J2" type="urban" shape="0.65,82.0 0.65,0.0" from="N2" to="J2" />
+  <edge id="J2-N2" type="urban" shape="-0.65,0.0 -0.65,82.0" from="J2" to="N2" />
+  <edge id="S2-J2" type="urban" shape="-0.65,-82.0 -0.65,0.0" from="S2" to="J2" />
+  <edge id="J2-S2" type="urban" shape="0.65,0.0 0.65,-82.0" from="J2" to="S2" />
+  <edge id="N3-J3" type="urban" shape="130.65,82.0 130.65,0.0" from="N3" to="J3" />
+  <edge id="J3-N3" type="urban" shape="129.35,0.0 129.35,82.0" from="J3" to="N3" />
+  <edge id="S3-J3" type="urban" shape="129.35,-82.0 129.35,0.0" from="S3" to="J3" />
+  <edge id="J3-S3" type="urban" shape="130.65,0.0 130.65,-82.0" from="J3" to="S3" />
+</edges>
