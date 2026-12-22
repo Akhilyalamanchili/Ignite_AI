@@ -19,7 +19,7 @@ cd ..
 
 Open **http://127.0.0.1:8000**. The server starts headless SUMO automatically and serves the built frontend. Ctrl+C shuts down its owner thread and SUMO process. Use `--gui fixed`, `--gui dynamic`, or `--gui both` for native SUMO windows. On Windows use the virtual environment's Scripts directory. The Eclipse SUMO wheel provides netconvert and the runtime binaries on supported platforms. The generator also checks SUMO_HOME/bin and PATH.
 
-For development, after installing the Python and frontend dependencies above, run `npm run dev` from the repository root or `frontend/`. This starts the backend with SUMO and the Vite frontend together. Open the local URL Vite prints (usually http://localhost:5173). Press Ctrl+C to stop both servers. Vite proxies HTTP and WebSocket traffic to port 8000. The viewer can display the compiled static network while reconnecting and reports errors from `/api/health`. If the backend is already running separately, use `npm run dev:frontend` from `frontend/`.
+For development, after installing the Python and frontend dependencies above, run `npm run dev` from the repository root or `frontend/`. This starts the backend with SUMO and the Vite frontend together. Python backend changes reload the development server automatically. Open the local URL Vite prints (usually http://localhost:5173). Press Ctrl+C to stop both servers. Vite proxies HTTP and WebSocket traffic to port 8000. The viewer can display the compiled static network while reconnecting and reports errors from `/api/health`. If the backend is already running separately, use `npm run dev:frontend` from `frontend/`.
 
 ## Simulation
 
@@ -60,7 +60,7 @@ Lane closure permissions restrict entry to authority vehicles. A stationary obst
 
 ## Metric definitions
 
-Queues count approach vehicles below 0.5 m/s. PCU weights are 0.5 for motorcycles, 1 for autos/cars, 1.5 for vans and 3 for buses/trucks. Density divides active PCU by the open lane-kilometres and returns null for a fully closed approach. Occupancy estimates the proportion of lane length occupied by vehicle bodies. Spillback reports distance from the stop line to the rearmost queued vehicle divided by connector length.
+Queues count approach vehicles below 0.5 m/s. PCU weights are 0.5 for motorcycles, 1 for autos/cars/other emergency cars, 1.5 for vans/ambulances and 3 for buses/trucks/fire engines. Emergency types are available as demand-mix controls and CSV vehicle categories; their default interactive mix weight is zero. Density divides active PCU by the open lane-kilometres and returns null for a fully closed approach. Occupancy estimates the proportion of lane surface area occupied by vehicle footprints. Spillback reports distance from the stop line to the rearmost queued vehicle divided by connector length.
 
 Wait accumulates each tick below 0.5 m/s, including demand held outside the network before admission. The corridor mean and percentiles include completed, active and pending trips. Throughput includes cumulative and trailing 60-tick vehicle and PCU exit counts. Maximum queue is the largest queue observed on one approach. Pending insertions and authority obstacles do not count as spawned trips. Traffic and environmental values in the viewer come from SUMO.
 
@@ -73,3 +73,13 @@ cd frontend && npm run build
 ```
 
 The headless integration test recompiles the network, checks left-hand geometry including the angled arm, advances real TraCI physics, tests class mix, protected crossings, changing demand, closures and metric accounting.
+
+## Graph MAPPO research controller
+
+The capacity-aware Graph MAPPO controller uses the existing SUMO engine and traffic network directly for accelerated headless training. See [the architecture, reward design, curriculum, results and run commands](docs/GRAPH_MAPPO.md), [the measured performance report](docs/PERFORMANCE.md) and [the continuation handoff](CONTINUE.md). Select **Graph MAPPO · trained** or **Capacity-aware max pressure** in Controls → Algorithm. Different phase inventories start a new paired comparison using the same configured demand.
+
+```sh
+.venv/bin/python -m pip install -r backend/requirements-rl.txt
+.venv/bin/python -m backend.scripts.train_mappo --episodes-per-stage 20 --duration 900 --workers 4
+.venv/bin/python -m backend.scripts.evaluate_mappo --seeds 101 102 103 104 105
+```

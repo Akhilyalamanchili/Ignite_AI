@@ -3,7 +3,7 @@ import math
 from math import hypot
 from typing import TypedDict
 import traci.constants as C
-from .config import PCU
+from .config import PCU, VEHICLES, EMERGENCY
 
 class TickSnapshot(TypedDict):
     tick: int
@@ -17,7 +17,7 @@ class TickSnapshot(TypedDict):
     blocks: dict
     control: dict
 
-VARIABLES=(C.VAR_TYPE,C.VAR_POSITION,C.VAR_ANGLE,C.VAR_SPEED,C.VAR_ROAD_ID,C.VAR_LANE_ID,C.VAR_LANEPOSITION,C.VAR_WAITING_TIME,C.VAR_ROUTE_ID,C.VAR_ACCELERATION)
+VARIABLES=(C.VAR_TYPE,C.VAR_POSITION,C.VAR_ANGLE,C.VAR_SPEED,C.VAR_ROAD_ID,C.VAR_LANE_ID,C.VAR_LANEPOSITION,C.VAR_WAITING_TIME,C.VAR_ROUTE_ID,C.VAR_ACCELERATION,C.VAR_ROUTE_INDEX)
 
 class Extractor:
     def __init__(self,geometry):
@@ -29,6 +29,17 @@ class Extractor:
         self.ped_waits={}
         self.lengths={l["id"]:l["length"] for l in geometry["lanes"]}
         self.departed=self.arrived=self.exited_wait=self.exited_pcu=self.max_queue=0
+        self.routes={}
+        self.previous_lanes={}
+        self.arrival_rate=defaultdict(float)
+        self.departure_rate=defaultdict(float)
+        self.abnormal=0
+        self.collisions=0
+        self.emergency_waits=[]
+        self.active_types={}
+        self.travel_times=[]
+        self.births={}
+        self.abnormal_travel=0
 
     def read(self,conn,blocks,tick,pending=None):
         pending={} if pending is None else pending
@@ -39,6 +50,7 @@ class Extractor:
             if not id.startswith("block_"):
                 conn.vehicle.subscribe(id,VARIABLES)
                 self.departed+=1
+                self.births[id]=tick-(pending.get(id,0))
         for id in conn.simulation.getArrivedIDList():
             if id in self.active:
                 wait,pcu=self.active.pop(id)
@@ -47,6 +59,9 @@ class Extractor:
                 self.exited_wait+=wait
                 self.exited_pcu+=pcu
                 self.arrived+=1
+                self.travel_times.append(tick-self.births.pop(id,tick))
+                if self.active_types.pop(id,None) in EMERGENCY:
+                    self.emergency_waits.append(wait)
         for id,data in conn.vehicle.getAllSubscriptionResults().items():
             cls=data[C.VAR_TYPE]
             if cls not in PCU:
@@ -55,9 +70,38 @@ class Extractor:
             speed=data[C.VAR_SPEED]
             wait=self.active.get(id,(pending.pop(id,0),0))[0]+int(speed<.5)
             self.active[id]=(wait,PCU[cls])
-            v=dict(id=id,type=cls,pcu=PCU[cls],x=x,y=y,angle=data[C.VAR_ANGLE],speed=speed,edgeId=data[C.VAR_ROAD_ID],laneId=data[C.VAR_LANE_ID],lanePos=data[C.VAR_LANEPOSITION],waitTime=wait,isBraking=data[C.VAR_ACCELERATION]<-.4,isNew=id in new,routeId=data[C.VAR_ROUTE_ID])
+            route_id=data[C.VAR_ROUTE_ID]
+            if route_id not in self.routes:
+                self.routes[route_id]=conn.route.getEdges(route_id)
+            route=self.routes[route_id]
+            route_index=data[C.VAR_ROUTE_INDEX]
+            self.active_types[id]=cls
+            v=dict(id=id,type=cls,priority=int(cls in EMERGENCY),length=VEHICLES[cls][2],acceleration=data[C.VAR_ACCELERATION],destination=route[-1],route=route,routeIndex=route_index,nextEdge=route[route_index+1] if 0<=route_index<len(route)-1 else None,pcu=PCU[cls],x=x,y=y,angle=data[C.VAR_ANGLE],speed=speed,edgeId=data[C.VAR_ROAD_ID],laneId=data[C.VAR_LANE_ID],lanePos=data[C.VAR_LANEPOSITION],waitTime=wait,isBraking=data[C.VAR_ACCELERATION]<-.4,isNew=id in new,routeId=data[C.VAR_ROUTE_ID])
             vehicles.append(v)
             by_lane[v["laneId"]].append(v)
+        visible={v["id"] for v in vehicles}
+        for id in set(self.active)-visible:
+            wait,_=self.active.pop(id)
+            self.exited_wait+=wait
+            self.completed_waits.append(wait)
+            self.abnormal_travel+=tick-self.births.pop(id,tick)
+            if self.active_types.pop(id,None) in EMERGENCY:
+                self.emergency_waits.append(wait)
+            self.abnormal+=1
+        self.collisions+=conn.simulation.getCollidingVehiclesNumber()
+        current_lanes={v["id"]:v["laneId"] for v in vehicles}
+        arrivals=defaultdict(int)
+        departures=defaultdict(int)
+        for id,lane in current_lanes.items():
+            if self.previous_lanes.get(id)!=lane:
+                arrivals[lane]+=1
+        for id,lane in self.previous_lanes.items():
+            if current_lanes.get(id)!=lane:
+                departures[lane]+=1
+        self.previous_lanes=current_lanes
+        for id in self.lengths:
+            self.arrival_rate[id]=.9*self.arrival_rate[id]+.1*arrivals[id]
+            self.departure_rate[id]=.9*self.departure_rate[id]+.1*departures[id]
         for id in conn.person.getIDList():
             x,y=conn.person.getPosition(id)
             peds.append(dict(id=id,x=x,y=y,angle=conn.person.getAngle(id),speed=conn.person.getSpeed(id),edgeId=conn.person.getRoadID(id),waitingTime=conn.person.getWaitingTime(id)))
@@ -72,9 +116,13 @@ class Extractor:
             km=sum(l["length"] for l in opened)/1000
             pcu=sum(v["pcu"] for v in vs)
             # Occupied vehicle length per lane metre; capped for side-by-side sublane traffic.
-            lengths=dict(motorcycle=2.1,auto=2.6,car=4.2,van=5,bus=10.5,truck=8.5)
-            occ=sum(lengths[v["type"]] for v in vs)/sum(l["length"] for l in ls)
-            return dict(rawQueue=len(queue),pcuQueue=sum(v["pcu"] for v in queue),activeCount=len(vs),activePcu=pcu,densityPcuPerKmPerOpenLane=round(pcu/km,2) if km else None,occupancy=min(100,round(occ*100,1)),maxWait=max((v["waitTime"] for v in vs),default=0),avgWait=round(sum(v["waitTime"] for v in vs)/max(1,len(vs)),2),isBlocked=not opened,effectiveOpenLanes=len(opened))
+            occ=sum(VEHICLES[v["type"]][2]*VEHICLES[v["type"]][3] for v in vs)/sum(l["length"]*l["width"] for l in ls)
+            counts={name:0 for name in PCU}
+            for v in vs: counts[v["type"]]+=1
+            storage=sum(l["length"]*l["width"] for l in opened)
+            used=sum((VEHICLES[v["type"]][2]+VEHICLES[v["type"]][5])*(VEHICLES[v["type"]][3]+.35) for v in vs)
+            free=max(0,storage-used)
+            return dict(classCounts=counts,arrivalRate=sum(self.arrival_rate[l["id"]] for l in ls),departureRate=sum(self.departure_rate[l["id"]] for l in ls),avgSpeed=sum(v["speed"] for v in vs)/max(1,len(vs)),freeStorage=free,rawQueue=len(queue),pcuQueue=sum(v["pcu"] for v in queue),activeCount=len(vs),activePcu=pcu,densityPcuPerKmPerOpenLane=round(pcu/km,2) if km else None,occupancy=min(100,round(occ*100,1)),maxWait=max((v["waitTime"] for v in vs),default=0),avgWait=round(sum(v["waitTime"] for v in vs)/max(1,len(vs)),2),isBlocked=not opened,effectiveOpenLanes=len(opened))
         for edge,ls in groups.items():
             for l in ls:
                 lanes[l["id"]]=metrics([l])
@@ -114,5 +162,12 @@ class Extractor:
                      activeQueuePcu=sum(m["pcuQueue"] for m in approaches.values()),
                      avgPedWaitSec=round(sum(self.ped_waits.values())/max(1,len(self.ped_waits)),2),
                      maxPedWaitSec=max(self.ped_waits.values(),default=0))
+        stats.update(totalRequested=self.departed+len(pending),totalWaitSec=sum(waits),abnormalRemovals=self.abnormal,
+                     collisionVehicleEvents=self.collisions,networkOccupancy=sum(lanes[l["id"]]["occupancy"]*l["length"] for l in self.geo["lanes"])/sum(self.lengths.values()),
+                     avgTravelTimeSec=sum(self.travel_times)/max(1,len(self.travel_times)),
+                     totalTravelTimeSec=sum(self.travel_times)+self.abnormal_travel+sum(tick-start for start in self.births.values())+sum(pending.values()),
+                     emergencyWaitTotal=sum(self.emergency_waits)+sum(w for id,(w,_) in self.active.items() if self.active_types[id] in EMERGENCY),
+                     emergencyCount=len(self.emergency_waits)+sum(t in EMERGENCY for t in self.active_types.values()))
+        stats["avgEmergencyWaitSec"]=stats["emergencyWaitTotal"]/max(1,stats["emergencyCount"])
         stats["avgWaitSec"]=stats["avgWaitAll"]
         return dict(platoons=dict(platoons),pedDemand=ped_demand,tick=tick,vehicles=vehicles,pedestrians=peds,lanes=lanes,approaches=approaches,corridors=corridors,stats=stats)

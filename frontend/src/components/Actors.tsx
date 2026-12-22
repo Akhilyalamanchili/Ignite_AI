@@ -12,6 +12,9 @@ export const lengths: Record<string, number> = {
   van: 5,
   bus: 10.5,
   truck: 8.5,
+  ambulance: 5.5,
+  fire_engine: 8.5,
+  emergency: 4.8,
   pedestrian: 0,
 };
 function model(type: string, n: number, night: boolean) {
@@ -31,6 +34,9 @@ function model(type: string, n: number, night: boolean) {
         van: 1.9,
         bus: 2.48,
         truck: 2.4,
+        ambulance: 2,
+        fire_engine: 2.5,
+        emergency: 1.9,
       } as Record<string, number>
     )[type] || 0.48;
   if (type === "pedestrian" || type === "motorcycle") {
@@ -185,6 +191,19 @@ function model(type: string, n: number, night: boolean) {
       if (type === "truck")
         for (let z = -1; z < len * 0.47; z += 0.55)
           b.box(0, 1.6, z, w * 1.02, 1.65, 0.07, "#d1d6d2");
+    }
+    if (["ambulance", "fire_engine", "emergency"].includes(type)) {
+      const paint=type==="fire_engine" ? "#c9242e" : "#f5f4ed";
+      b.box(0,1.57,len*.17,w,1.86,len*.64,paint);
+      for (const side of [-1,1]) {
+        b.box(side*w*.505,1.38,len*.17,.04,.32,len*.58,type==="fire_engine"?"#f8d24b":"#d52b38");
+        if (type==="ambulance") {
+          b.box(side*w*.532,1.86,len*.12,.04,.50,.14,"#d52b38");
+          b.box(side*w*.532,1.86,len*.12,.04,.14,.50,"#d52b38");
+        }
+      }
+      b.box(-w*.22,2.59,-len*.21,w*.35,.16,.27,"#ef3333");
+      b.box(w*.22,2.59,-len*.21,w*.35,.16,.27,"#2479eb");
     }
     b.box(0,.64,-len*.49,w*.42,.18,.07,"#263134");
     b.box(0,.57,len*.49,w*.28,.13,.09,type === "car" ? "#e4e6df" : "#d7af4f");

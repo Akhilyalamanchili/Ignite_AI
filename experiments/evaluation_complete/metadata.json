@@ -1,0 +1,30 @@
+{
+  "checkpoint": "models/graph_mappo.pt",
+  "sha256": "3032ff39f3419f199e303339c20cbb4c79b01d7b5f99e6dda184330ba47754de",
+  "selected_from": "models/graph_mappo_service.pt",
+  "sources": [
+    "experiments/evaluation_service",
+    "experiments/evaluation_pressure_head"
+  ],
+  "seeds": [
+    101,
+    102,
+    103
+  ],
+  "duration": 450,
+  "levels": [
+    "low",
+    "medium",
+    "high",
+    "extreme",
+    "overload",
+    "surge",
+    "incident"
+  ],
+  "versions": {
+    "eclipse-sumo": "1.29.0.1",
+    "traci": "1.29.0",
+    "numpy": "2.5.5",
+    "torch": "2.16.0+cpu"
+  }
+}

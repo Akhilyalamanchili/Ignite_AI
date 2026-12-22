@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<routes>
+  <vType id="motorcycle" vClass="motorcycle" length="2.1" width="0.8" maxSpeed="13.9" minGap="0.8" accel="3.0" laneChangeModel="SL2015" lcSublane="1" tau="1.5" lcAssertive="0.75" minGapLat="0.35" latAlignment="left" />
+  <vType id="auto" vClass="taxi" length="2.6" width="1.3" maxSpeed="11.1" minGap="1.0" accel="1.8" laneChangeModel="SL2015" lcSublane="1" tau="1.5" lcAssertive="0.75" minGapLat="0.35" latAlignment="left" />
+  <vType id="car" vClass="passenger" length="4.2" width="1.7" maxSpeed="13.9" minGap="1.8" accel="2.6" laneChangeModel="SL2015" lcSublane="1" tau="1.5" lcAssertive="0.75" minGapLat="0.35" latAlignment="center" />
+  <vType id="van" vClass="delivery" length="5.0" width="1.9" maxSpeed="12.5" minGap="2.0" accel="1.8" laneChangeModel="SL2015" lcSublane="1" tau="1.5" lcAssertive="0.75" minGapLat="0.35" latAlignment="center" />
+  <vType id="bus" vClass="bus" length="10.5" width="2.5" maxSpeed="10.0" minGap="2.5" accel="1.2" laneChangeModel="SL2015" lcSublane="1" tau="1.5" lcAssertive="0.75" minGapLat="0.35" latAlignment="center" />
+  <vType id="truck" vClass="truck" length="8.5" width="2.4" maxSpeed="9.5" minGap="2.5" accel="1.0" laneChangeModel="SL2015" lcSublane="1" tau="1.5" lcAssertive="0.75" minGapLat="0.35" latAlignment="center" />
+  <vType id="ambulance" vClass="emergency" length="5.5" width="2.0" maxSpeed="13.9" minGap="1.8" accel="2.6" laneChangeModel="SL2015" lcSublane="1" tau="1.5" lcAssertive="0.75" minGapLat="0.35" latAlignment="center" />
+  <vType id="fire_engine" vClass="emergency" length="8.5" width="2.5" maxSpeed="12.0" minGap="2.5" accel="1.3" laneChangeModel="SL2015" lcSublane="1" tau="1.5" lcAssertive="0.75" minGapLat="0.35" latAlignment="center" />
+  <vType id="emergency" vClass="emergency" length="4.8" width="1.9" maxSpeed="13.9" minGap="1.8" accel="2.6" laneChangeModel="SL2015" lcSublane="1" tau="1.5" lcAssertive="0.75" minGapLat="0.35" latAlignment="center" />
+  <vType id="pedestrian" vClass="pedestrian" maxSpeed="1.2" speedFactor="1" />
+  <vType id="barricade" vClass="authority" length="1" width="2.8" />
+</routes>

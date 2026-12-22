@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<edges>
+  <edge id="J1-E1" type="urban" shape="0.0,0.65 82.0,0.65" from="J1" to="E1" />
+  <edge id="E1-J1" type="urban" shape="82.0,-0.65 0.0,-0.65" from="E1" to="J1" />
+  <edge id="J1-W1" type="urban" shape="0.0,-0.65 -82.0,-0.65" from="J1" to="W1" />
+  <edge id="W1-J1" type="urban" shape="-82.0,0.65 0.0,0.65" from="W1" to="J1" />
+  <edge id="J1-N1" type="urban" shape="-0.65,0.0 -0.65,82.0" from="J1" to="N1" />
+  <edge id="N1-J1" type="urban" shape="0.65,82.0 0.65,0.0" from="N1" to="J1" />
+  <edge id="J1-S1" type="urban" shape="0.65,0.0 0.65,-82.0" from="J1" to="S1" />
+  <edge id="S1-J1" type="urban" shape="-0.65,-82.0 -0.65,0.0" from="S1" to="J1" />
+</edges>

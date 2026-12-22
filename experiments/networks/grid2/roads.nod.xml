@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<nodes>
+  <node id="J1" x="0" y="0" type="traffic_light" />
+  <node id="W1" x="-82" y="0" type="priority" />
+  <node id="S1" x="0" y="-82" type="priority" />
+  <node id="J2" x="130" y="0" type="traffic_light" />
+  <node id="E2" x="212" y="0" type="priority" />
+  <node id="S2" x="130" y="-82" type="priority" />
+  <node id="J3" x="0" y="130" type="traffic_light" />
+  <node id="W3" x="-82" y="130" type="priority" />
+  <node id="N3" x="0" y="212" type="priority" />
+  <node id="J4" x="130" y="130" type="traffic_light" />
+  <node id="E4" x="212" y="130" type="priority" />
+  <node id="N4" x="130" y="212" type="priority" />
+</nodes>

@@ -34,5 +34,5 @@ function start(command, args, cwd, detached = false) {
 process.on("SIGINT", () => stop(130));
 process.on("SIGTERM", () => stop(143));
 // Let the backend close SUMO itself when the launcher receives Ctrl+C.
-start(python, ["-m", "backend.app"], root, process.platform !== "win32");
+start(python, ["-m", "uvicorn", "backend.app:app", "--host", "127.0.0.1", "--port", "8000", "--reload", "--reload-dir", resolve(root, "backend")], root, process.platform !== "win32");
 start(process.execPath, [vite, "--host", "0.0.0.0"], frontend);

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<connections>
+  <crossing node="J1" edges="J1-E1 E1-J1" width="3.5" />
+  <crossing node="J1" edges="J1-W1 W1-J1" width="3.5" />
+  <crossing node="J1" edges="J1-N1 N1-J1" width="3.5" />
+  <crossing node="J1" edges="J1-S1 S1-J1" width="3.5" />
+</connections>

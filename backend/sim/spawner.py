@@ -27,24 +27,28 @@ class Spawner:
                 movement_lanes[source.rsplit("_",1)[0],target.rsplit("_",1)[0]].add((source,target))
         self.walks = {}
         self.demand = {}
-        for lane in geometry["lanes"]:
-            edge = lane["edgeId"]
-            if lane["index"] != 1 or lane["junction"] not in geometry["junctions"]:
-                continue
-            # Connector demand enters at the remote boundary, then travels through its upstream junction.
-            start = {"J1-J2":"W-J1","J2-J3":"W-J1","J3-J2":"E-J3","J2-J1":"E-J3"}.get(edge,edge)
-            for end in sorted({l["edgeId"] for l in geometry["lanes"] if l["junction"] not in geometry["junctions"]}):
-                if start.split("-")[0] == end.split("-")[-1]:
+        incoming={l["edgeId"] for l in geometry["lanes"] if l["junction"] in geometry["junctions"]}
+        outgoing={l["edgeId"] for l in geometry["lanes"] if l["junction"] not in geometry["junctions"]}
+        boundary=sorted(incoming-set(geometry["corridors"]))
+        legacy=set(geometry["junctions"])=={"J1","J2","J3"} and "NE-J2" in incoming
+        paths={}
+        for start in boundary:
+            for end in sorted(outgoing):
+                if start.split("-")[0]==end.split("-")[-1]:
                     continue
-                path = conn.simulation.findRoute(start,end,vType="car").edges
-                if edge not in path:
+                path=conn.simulation.findRoute(start,end,vType="car").edges
+                if not path:
                     continue
-                route = f"{start}_{end}"
-                if route not in conn.route.getIDList():
-                    conn.route.add(route,path)
+                route=f"{start}_{end}"
+                conn.route.add(route,path)
+                paths[route]=path
                 self.route_lanes[route]=[movement_lanes[pair] for pair in zip(path,path[1:])]
-                self.routes[edge].extend([route]*(4 if len(path)>=4 else 1))
-            self.demand[edge] = self.rng.random()
+        for edge in dict.fromkeys(l["edgeId"] for l in geometry["lanes"] if l["edgeId"] in incoming):
+            start={"J1-J2":"W-J1","J2-J3":"W-J1","J3-J2":"E-J3","J2-J1":"E-J3"}.get(edge,edge)
+            for route,path in paths.items():
+                if edge in path and (not legacy or path[0]==start):
+                    self.routes[edge].extend([route]*(4 if len(path)>=4 else 1))
+            self.demand[edge]=self.rng.random()
         for c in geometry["crossings"]:
             a,b=c["edges"]
             j=c["id"].split("_")[0][1:]

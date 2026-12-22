@@ -1,0 +1,38 @@
+{
+  "settings": {
+    "controllers": [
+      "fixed",
+      "adaptive",
+      "pressure_head",
+      "mappo"
+    ],
+    "levels": [
+      "extreme",
+      "overload",
+      "surge"
+    ],
+    "topologies": [
+      "corridor"
+    ],
+    "seeds": [
+      401,
+      402,
+      403
+    ],
+    "duration": 450,
+    "workers": 4,
+    "checkpoint": "models/graph_mappo.pt",
+    "output": "experiments/evaluation_holdout"
+  },
+  "checkpoints": {
+    "mappo": {
+      "path": "models/graph_mappo.pt",
+      "sha256": "3032ff39f3419f199e303339c20cbb4c79b01d7b5f99e6dda184330ba47754de"
+    }
+  },
+  "versions": {
+    "eclipse-sumo": "1.29.0.1",
+    "traci": "1.29.0",
+    "numpy": "2.5.5"
+  }
+}

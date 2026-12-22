@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<edges>
+  <edge id="J1-J2" type="urban" shape="0.0,0.65 130.0,0.65" from="J1" to="J2" />
+  <edge id="J2-J1" type="urban" shape="130.0,-0.65 0.0,-0.65" from="J2" to="J1" />
+  <edge id="J1-W1" type="urban" shape="0.0,-0.65 -82.0,-0.65" from="J1" to="W1" />
+  <edge id="W1-J1" type="urban" shape="-82.0,0.65 0.0,0.65" from="W1" to="J1" />
+  <edge id="J1-J3" type="urban" shape="-0.65,0.0 -0.65,130.0" from="J1" to="J3" />
+  <edge id="J3-J1" type="urban" shape="0.65,130.0 0.65,0.0" from="J3" to="J1" />
+  <edge id="J1-S1" type="urban" shape="0.65,0.0 0.65,-82.0" from="J1" to="S1" />
+  <edge id="S1-J1" type="urban" shape="-0.65,-82.0 -0.65,0.0" from="S1" to="J1" />
+  <edge id="J2-E2" type="urban" shape="130.0,0.65 212.0,0.65" from="J2" to="E2" />
+  <edge id="E2-J2" type="urban" shape="212.0,-0.65 130.0,-0.65" from="E2" to="J2" />
+  <edge id="J2-J4" type="urban" shape="129.35,0.0 129.35,130.0" from="J2" to="J4" />
+  <edge id="J4-J2" type="urban" shape="130.65,130.0 130.65,0.0" from="J4" to="J2" />
+  <edge id="J2-S2" type="urban" shape="130.65,0.0 130.65,-82.0" from="J2" to="S2" />
+  <edge id="S2-J2" type="urban" shape="129.35,-82.0 129.35,0.0" from="S2" to="J2" />
+  <edge id="J3-J4" type="urban" shape="0.0,130.65 130.0,130.65" from="J3" to="J4" />
+  <edge id="J4-J3" type="urban" shape="130.0,129.35 0.0,129.35" from="J4" to="J3" />
+  <edge id="J3-W3" type="urban" shape="0.0,129.35 -82.0,129.35" from="J3" to="W3" />
+  <edge id="W3-J3" type="urban" shape="-82.0,130.65 0.0,130.65" from="W3" to="J3" />
+  <edge id="J3-N3" type="urban" shape="-0.65,130.0 -0.65,212.0" from="J3" to="N3" />
+  <edge id="N3-J3" type="urban" shape="0.65,212.0 0.65,130.0" from="N3" to="J3" />
+  <edge id="J4-E4" type="urban" shape="130.0,130.65 212.0,130.65" from="J4" to="E4" />
+  <edge id="E4-J4" type="urban" shape="212.0,129.35 130.0,129.35" from="E4" to="J4" />
+  <edge id="J4-N4" type="urban" shape="129.35,130.0 129.35,212.0" from="J4" to="N4" />
+  <edge id="N4-J4" type="urban" shape="130.65,212.0 130.65,130.0" from="N4" to="J4" />
+</edges>

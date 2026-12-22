@@ -1,0 +1,101 @@
+# FlowSense performance report
+
+## Experiment scope
+
+The selected Graph MAPPO checkpoint is models/graph_mappo.pt (identical to models/graph_mappo_service.pt). Training accumulated 256 episodes and 106,800 simulated seconds (29.67 hours) across seven training variants. The selected checkpoint was fine-tuned on the corrected protected movement controller. Validation scores tied for two head-of-line candidates; the fine-tuned checkpoint won the tie because its training included corrected actual-movement service tracking.
+
+Final evaluation includes 168 corridor regression runs, 36 nine-intersection generalization runs and 36 previously unused-seed stress runs. All controller comparisons within an experiment share the same exogenous seeded demand, routes, vehicle types, pedestrian requests and incident schedule. The 101–103 regression seeds were also used in engineering diagnostics. The 401–403 stress seeds were reserved until the checkpoint was fixed. Each estimate below uses three seeds. The original no-graph comparison uses a smaller training budget and lacks the later head-of-line heuristic; it is an exploratory comparison rather than a controlled graph-only ablation.
+
+## Corridor regression, average vehicle waiting time (seconds)
+
+| Demand | Fixed | Adaptive | Density | Queue | Pressure | Head-of-line pressure | Graph MAPPO | Graphless MAPPO |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| low | 77.14 | 25.39 | 91.35 | 42.74 | 39.33 | 39.24 | 38.06 | 39.47 |
+| medium | 104.25 | 64.71 | 139.37 | 87.81 | 90.57 | 80.08 | 81.93 | 90.59 |
+| high | 141.28 | 106.17 | 183.42 | 150.71 | 152.89 | 134.65 | 138.20 | 148.67 |
+| extreme | 171.20 | 166.86 | 208.37 | 193.26 | 196.25 | 178.53 | 180.77 | 192.89 |
+| overload | 186.61 | 186.72 | 210.84 | 204.16 | 204.42 | 194.82 | 194.30 | 205.59 |
+| surge | 150.89 | 120.84 | 185.39 | 157.38 | 150.25 | 139.11 | 141.79 | 151.61 |
+| incident | 159.46 | 138.85 | 185.90 | 167.41 | 154.92 | 152.33 | 152.52 | 159.75 |
+
+## Severe conditions — regression seeds
+
+| Scenario | Controller | Wait (s) | Occupancy (%) | P95 wait (s) | Throughput (veh/min) | Gridlock proxy (s) | Emergency wait (s) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| extreme | fixed | 171.20 | 17.28 | 342.00 | 40.58 | 0.00 | 160.91 |
+| extreme | adaptive | 166.86 | 17.19 | 339.67 | 38.40 | 20.00 | 157.47 |
+| extreme | pressure | 196.25 | 18.79 | 378.33 | 16.71 | 136.00 | 186.73 |
+| extreme | pressure_head | 178.53 | 17.90 | 356.67 | 31.56 | 0.00 | 157.19 |
+| extreme | mappo | 180.77 | 17.83 | 355.33 | 30.09 | 0.00 | 157.70 |
+| overload | fixed | 186.61 | 18.88 | 366.33 | 47.73 | 0.00 | 195.81 |
+| overload | adaptive | 186.72 | 18.67 | 368.67 | 42.98 | 11.00 | 192.43 |
+| overload | pressure | 204.42 | 19.48 | 387.67 | 21.38 | 23.00 | 206.27 |
+| overload | pressure_head | 194.82 | 19.51 | 373.33 | 34.27 | 0.00 | 194.27 |
+| overload | mappo | 194.30 | 19.63 | 368.67 | 34.89 | 0.00 | 193.03 |
+| incident | fixed | 159.46 | 12.98 | 342.00 | 34.94 | 0.00 | 190.30 |
+| incident | adaptive | 138.85 | 12.72 | 298.67 | 44.76 | 0.00 | 158.13 |
+| incident | pressure | 154.92 | 13.56 | 329.67 | 35.64 | 0.00 | 149.99 |
+| incident | pressure_head | 152.33 | 13.46 | 329.00 | 37.51 | 0.00 | 151.23 |
+| incident | mappo | 152.52 | 13.37 | 328.67 | 37.29 | 0.00 | 150.67 |
+
+## Previously unused stress-test seeds 401–403
+
+| Scenario | Controller | Mean wait (s) | Occupancy (%) | Throughput (veh/min) | Gridlock proxy (s) |
+|---|---|---:|---:|---:|---:|
+| extreme | fixed | 162.49 | 16.07 | 42.76 | 0.00 |
+| extreme | adaptive | 152.61 | 15.50 | 46.22 | 0.00 |
+| extreme | pressure_head | 173.61 | 16.33 | 33.51 | 0.00 |
+| extreme | mappo | 168.94 | 16.67 | 36.93 | 0.00 |
+| overload | fixed | 188.13 | 18.92 | 46.80 | 0.00 |
+| overload | adaptive | 185.17 | 18.37 | 43.47 | 19.00 |
+| overload | pressure_head | 195.06 | 19.61 | 36.13 | 0.00 |
+| overload | mappo | 193.77 | 19.65 | 37.87 | 0.00 |
+| surge | fixed | 142.25 | 11.90 | 32.89 | 0.00 |
+| surge | adaptive | 120.46 | 10.51 | 36.22 | 0.00 |
+| surge | pressure_head | 135.99 | 11.80 | 31.11 | 0.00 |
+| surge | mappo | 133.15 | 11.68 | 32.75 | 0.00 |
+
+## Nine-intersection generalization
+
+| Demand | Fixed wait (s) | Adaptive wait (s) | Pressure wait (s) | Graph MAPPO wait (s) |
+|---|---:|---:|---:|---:|
+| high | 57.14 | 37.38 | 62.54 | 58.99 |
+| extreme | 82.74 | 77.81 | 89.57 | 87.54 |
+| surge | 67.72 | 45.13 | 74.04 | 72.90 |
+
+## Paired percentage changes and 95% confidence intervals
+
+Positive improvement means lower waits/occupancy or increased throughput. Intervals below are paired bootstrap estimates against the fixed-time control. Three seeds provide limited statistical precision.
+
+| Demand | Graph wait improvement (95% CI) | Graph occupancy improvement (95% CI) | Graph throughput improvement (95% CI) |
+|---|---:|---:|---:|
+| low | 50.7% (40.3, 60.6) | 39.4% (34.0, 48.0) | 26.3% (11.5, 42.2) |
+| medium | 21.4% (11.4, 27.4) | 18.2% (13.1, 22.4) | 13.2% (7.1, 25.7) |
+| high | 2.2% (-0.8, 3.6) | 3.6% (0.1, 6.3) | -1.4% (-3.5, 2.0) |
+| extreme | -5.6% (-10.4, -2.5) | -3.2% (-6.1, 2.4) | -25.8% (-39.9, -13.0) |
+| overload | -4.1% (-4.8, -3.7) | -4.0% (-5.0, -2.2) | -26.9% (-35.3, -22.2) |
+| surge | 6.0% (-1.1, 10.9) | 6.8% (1.8, 9.4) | 1.9% (-8.5, 14.3) |
+| incident | 4.4% (2.5, 5.7) | -3.1% (-4.2, -1.4) | 6.7% (-4.0, 21.9) |
+
+## Findings
+
+- Movement-service correction and shared-lane head-of-line handling reduced extreme-demand average waiting from 194.55 s to 180.77 s (7.1%) relative to the preceding graph checkpoint on regression seeds. The gridlock proxy decreased from 112.0 s to 0.0 s.
+- On unused seeds under extreme, Graph MAPPO averaged 168.94 s of waiting versus 152.61 s for the existing adaptive controller. Its mean gridlock proxy was 0.0 s.
+- On unused seeds under overload, Graph MAPPO averaged 193.77 s of waiting versus 185.17 s for the existing adaptive controller. Its mean gridlock proxy was 0.0 s.
+- On unused seeds under surge, Graph MAPPO averaged 133.15 s of waiting versus 120.46 s for the existing adaptive controller. Its mean gridlock proxy was 0.0 s.
+- The head-of-line pressure controller is a strong matched comparator. The performance gap between it and the graph model is small and scenario-dependent, so the experiments do not establish that graph attention alone delivers the benefit. The existing adaptive controller remains the default web comparison. The strict protected learned controller is selectable as an experimental option.
+- The gridlock proxy counts seconds of periods with a connector queue extent at least 85% and no completed vehicle trip for at least 30 consecutive seconds. Zero observed seconds in these episodes does not establish absence of gridlock in every possible future scenario. Collision warnings from microscopic traffic behavior are recorded in the raw results. Emergency waits include unreleased vehicles. Recovery times are conditional on recovery observed within the episode; null values are censored.
+
+## Artifacts
+
+- [Combined corridor results CSV](../experiments/evaluation_complete/runs.csv)
+- [Combined corridor plots](../experiments/evaluation_complete/performance_corridor.png)
+- [Combined statistical summary](../experiments/evaluation_complete/summary.json)
+- [Checkpoint and benchmark metadata](../experiments/evaluation_complete/metadata.json)
+- [Unused-seed stress CSV](../experiments/evaluation_holdout/runs.csv)
+- [Unused-seed stress plots](../experiments/evaluation_holdout/performance_corridor.png)
+- [Nine-intersection summary](../experiments/evaluation_grid_service/summary.json)
+- [Nine-intersection plots](../experiments/evaluation_grid_service/performance_3.png)
+- [Final checkpoint validation](../experiments/selection_service.json)
+- [Previous expanded benchmark](../experiments/evaluation_final/summary.json)
+- [Reward weighting validation](../experiments/reward_selection.json)

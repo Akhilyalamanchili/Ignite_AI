@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<connections>
+  <crossing node="J1" edges="J1-J2 J2-J1" width="3.5" />
+  <crossing node="J2" edges="J1-J2 J2-J1" width="3.5" />
+  <crossing node="J1" edges="J1-W1 W1-J1" width="3.5" />
+  <crossing node="J1" edges="J1-J3 J3-J1" width="3.5" />
+  <crossing node="J3" edges="J1-J3 J3-J1" width="3.5" />
+  <crossing node="J1" edges="J1-S1 S1-J1" width="3.5" />
+  <crossing node="J2" edges="J2-E2 E2-J2" width="3.5" />
+  <crossing node="J2" edges="J2-J4 J4-J2" width="3.5" />
+  <crossing node="J4" edges="J2-J4 J4-J2" width="3.5" />
+  <crossing node="J2" edges="J2-S2 S2-J2" width="3.5" />
+  <crossing node="J3" edges="J3-J4 J4-J3" width="3.5" />
+  <crossing node="J4" edges="J3-J4 J4-J3" width="3.5" />
+  <crossing node="J3" edges="J3-W3 W3-J3" width="3.5" />
+  <crossing node="J3" edges="J3-N3 N3-J3" width="3.5" />
+  <crossing node="J4" edges="J4-E4 E4-J4" width="3.5" />
+  <crossing node="J4" edges="J4-N4 N4-J4" width="3.5" />
+</connections>

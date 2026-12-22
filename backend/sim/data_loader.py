@@ -40,7 +40,7 @@ def parse(content,catalog):
             tick,tls,edge,cls,turn=[row[f] for f in FIELDS]
             start=len(errors)
             if not str(tick).isascii() or not str(tick).isdecimal(): error("tick","Expected a nonnegative integer")
-            if tls not in ("J1","J2","J3"): error("intersection_id","Unknown junction")
+            if tls not in {key[0] for key in catalog}: error("intersection_id","Unknown junction")
             if not isinstance(cls,str) or cls not in PCU: error("vehicle_type","Unknown vehicle class")
             if not isinstance(edge,str) or not any(key[:2]==(tls,edge) for key in catalog):
                 error("approach","Unknown incoming approach at this junction")
