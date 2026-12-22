@@ -56,7 +56,7 @@ class World:
         self.state["signals"]=copy.deepcopy(self.controller.status) if hasattr(self.controller,"status") else {id:dict(stateStr=self.conn.trafficlight.getRedYellowGreenState(id),phase="External",elapsed=0,remaining=0,pedWalkActive=any(self.conn.trafficlight.getRedYellowGreenState(id)[i] in "Gg" for i in j["crossings"])) for id,j in self.geometry["junctions"].items()}
 
     def step(self):
-        self.spawn.step()
+        self.spawn.step(self.blocks)
         self.conn.simulationStep()
         self.tick+=1
         previous=self.state["signals"]

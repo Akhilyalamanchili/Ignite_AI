@@ -8,6 +8,13 @@ class Spawner:
         self.conn, self.rng = conn, random.Random(seed)
         self.mix, self.serial, self.ped_serial = MIX.copy(), 0, 0
         self.routes = defaultdict(list)
+        self.route_lanes = {}
+        movement_lanes = defaultdict(set)
+        for junction in geometry["junctions"].values():
+            for link in junction["links"].values():
+                source = link["fromLane"]
+                target = link["toLane"]
+                movement_lanes[source.rsplit("_",1)[0],target.rsplit("_",1)[0]].add((source,target))
         self.walks = {}
         self.demand = {}
         for lane in geometry["lanes"]:
@@ -25,6 +32,7 @@ class Spawner:
                 route = f"{start}_{end}"
                 if route not in conn.route.getIDList():
                     conn.route.add(route,path)
+                self.route_lanes[route]=[movement_lanes[pair] for pair in zip(path,path[1:])]
                 self.routes[edge].extend([route]*(4 if len(path)>=4 else 1))
             self.demand[edge] = self.rng.random()
         for c in geometry["crossings"]:
@@ -55,7 +63,7 @@ class Spawner:
         self.conn.person.add(person,a,max(0,length-2),typeID="pedestrian")
         self.conn.person.appendWalkingStage(person,[a,b],arrivalPos=3,speed=1.2)
 
-    def step(self):
+    def step(self, blocks):
         for edge,rate in self.volumes.items():
             self.demand[edge]+=rate/60
             while self.demand[edge]>=1:
@@ -63,6 +71,8 @@ class Spawner:
                 self.serial+=1
                 vehicle_type=self.rng.choices(list(self.mix),weights=self.mix.values())[0]
                 route=self.rng.choice(self.routes[edge])
+                if blocks and any(not any(a not in blocks and b not in blocks for a,b in links) for links in self.route_lanes[route]):
+                    continue
                 try:
                     self.conn.vehicle.add(f"v{self.serial}",route,vehicle_type,departLane="best",departSpeed="max")
                 except traci.TraCIException:
