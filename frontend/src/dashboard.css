@@ -1,0 +1,69 @@
+body{margin:0}
+.app{--bg:#f7f4eb;--surface:#f7f4eb;--text:#22201c;--muted:#605d55;--border:#cbc6ba;--accent:#ce401c;--tint:#f8e6da;font-family:"Segoe UI",Arial,sans-serif}
+.app.night{--bg:#20211f;--surface:#292a26;--text:#f3efe5;--muted:#c3bfb2;--border:#585951;--accent:#e46e49;--tint:#423329}
+.app header{padding:0 2vw;height:clamp(52px,6vh,60px);gap:13px}
+.brandmark{background:var(--accent);border-radius:0;width:38px;height:38px}.brandmark svg{width:24px;height:24px}
+.brand{font-weight:750}.module{border:0;border-left:1px solid var(--border);background:none;color:var(--muted);margin-left:20px;padding:4px 0 4px 24px;border-radius:0;letter-spacing:0;font-size:15px;font-weight:500}
+.headerRight{gap:clamp(10px,1.6vw,26px)}.headerRight .vline,.connection i{display:none}
+.connection,.connection.online{color:var(--text);background:none;font-size:14px;font-weight:500}.connection span:nth-of-type(2){margin-left:14px}
+.mentorLaunch{color:var(--text);background:none;font-size:15px;font-weight:550;display:flex;gap:9px}
+.controlBtn,.playback .play,.pillset .picked{background:var(--accent);color:#fff;border:0;border-radius:0}
+.controlBtn{height:42px;padding:0 22px;font-size:15px}
+.app main{padding:0 2.4vw 20px;max-width:none}
+.titleRow{min-height:clamp(64px,7.5vh,80px);padding:8px 0;display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;border-bottom:2px solid var(--text)}
+.titleRow h1{margin:0;justify-content:center;text-align:center;font-size:clamp(25px,2.1vw,36px);letter-spacing:-.055em;font-weight:650;line-height:1.07}
+.playback{align-self:center;border:0;background:none;gap:8px;padding:0;justify-content:flex-end}
+.playback select{background:var(--bg);font-size:15px}.viewModeSelect{justify-self:start;background:var(--bg);color:var(--text);border:0;font-size:15px;padding:8px 4px}
+.playback .icon,.step{border-radius:0;height:42px}.playback .play{width:44px}.step,.step:disabled{background:none;color:var(--muted);font-size:14px}.tick{border:0;font-size:14px}.tick em{font-size:14px}
+.telemetry{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;padding:7px 0;gap:0}
+.metric{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:1px 18px;gap:2px;min-height:52px;border-left:1px solid var(--border)}.metric:first-child{border:0}
+.metric small{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:550}.metric small svg{color:var(--accent);width:19px;height:19px}.metric strong{font-size:clamp(29px,2.4vw,40px);line-height:1.1;font-weight:450;letter-spacing:-.035em}.metric strong em{font-size:14px;margin-left:4px}
+.workspace{background:none;border:0;border-radius:0;box-shadow:none}.viewHeader{position:static;padding-top:0;align-items:stretch;min-height:44px;pointer-events:auto}
+.cameraGroup,.viewGroup,.pillset,.toolRow{background:none;box-shadow:none;border:none;border-radius:0;backdrop-filter:none;padding:0;gap:0}
+.cameraGroup button,.viewGroup button,.toolRow button,.pillset button{height:100%;min-height:44px;padding:0 clamp(10px,1.65vw,28px);border-radius:0;border-bottom:3px solid transparent;font-size:14px;font-weight:550;color:var(--muted)}
+.cameraGroup button.chosen,.viewGroup button.chosen,.toolRow button.toolOn{background:none;color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+.viewport{height:clamp(340px,62dvh,1050px)}
+@media(min-width:1081px){
+  .app{display:flex;flex-direction:column;min-height:100dvh}
+  .app>header{flex-shrink:0}
+  .app>main{display:flex;flex-direction:column;flex:1;width:100%;margin:0 auto}
+  .workspace{display:flex;flex:1;flex-direction:column}
+  .workspace>.viewport{flex:1;min-height:320px;height:auto}
+  .workspace>.viewHeader{flex-shrink:0}
+}
+.viewportBottom{left:20px;right:20px;bottom:20px}.legend,.zoom{background:var(--surface);color:var(--text);border:0;border-radius:10px;box-shadow:none;padding:10px 14px;gap:17px;font-size:13px}.legend i{width:8px;height:8px}.zoom{gap:5px;padding:6px}.zoom button:first-child{order:1}.zoom button:last-child{order:2}
+.maptag{padding:6px 8px;border:0;background:#faf6ed;font-size:12px;gap:8px}.maptag strong,.maptag .ring{border-radius:100%;width:25px;height:25px;display:grid;place-items:center}.maptag strong{background:var(--accent);color:white}.qtag{padding:3px 7px}
+.dock{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-bottom:1px solid var(--text);padding:12px 0 6px}.dockGroup{display:block;min-width:0}.groupLabel{font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.12em;margin:0 0 5px 2px}.groupLabel svg{display:none}.toolRow,.pillset{display:flex;align-items:stretch}.toolRow button,.pillset button{min-height:49px;padding:0 clamp(8px,1.8vw,34px)}.pillset button.picked{color:#fff}.toolRow button:disabled{opacity:.85}
+.app .expanded,.expanded .workspace{background:var(--surface)}.expanded .viewport{height:calc(100% - 66px)}
+@media(max-width:1080px){.titleRow{grid-template-columns:auto minmax(0,1fr) auto}.cameraGroup button,.viewGroup button,.toolRow button,.pillset button{padding-inline:10px}.headerRight{gap:9px}.dock{gap:8px}.module{margin-left:4px;padding-left:12px}}
+@media(max-width:760px){.app header{gap:6px}.app main{padding-inline:12px}.module{display:none}.connection{font-size:11px;padding:0}.headerRight{gap:6px}.headerRight .mentorLaunch{font-size:0;gap:0;padding:8px}.controlBtn{padding-inline:12px}.titleRow{grid-template-columns:auto minmax(0,1fr);row-gap:6px}.playback{grid-column:1/-1;justify-content:flex-end;flex-wrap:wrap}.viewHeader{display:block}.cameraGroup,.viewGroup{justify-content:space-between}.telemetry{grid-template-columns:repeat(2,1fr);row-gap:12px}.metric:nth-child(3){border:0}.metric{min-height:56px}.dock{grid-template-columns:1fr}.toolRow,.pillset{flex-wrap:wrap}.viewport{height:54dvh}.expanded .viewport{height:calc(100% - 100px)}}
+
+.brandLogo {
+  flex: 0 0 auto;
+  width: clamp(124px, 13vw, 208px);
+  aspect-ratio: 6.4;
+  overflow: hidden;
+}
+.brandLogo img {
+  display: block;
+  width: 104%;
+  max-width: none;
+  height: auto;
+  transform: translate(-2%, -22%);
+  mix-blend-mode: multiply;
+}
+/* Strip the light background and retain the orange accents in night mode. */
+.brandLogo .brandLogoFilters {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.night .brandLogo img {
+  filter: url(#flowsense-night);
+  mix-blend-mode: normal;
+}
+
+@media (max-width: 420px) {
+  .titleRow h1 { font-size: 22px; }
+  .viewModeSelect { font-size: 13px; }
+}

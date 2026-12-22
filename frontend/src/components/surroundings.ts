@@ -85,7 +85,7 @@ export function surroundings(geo: Geometry, batch: Batch, roads: Batch, night: b
 }
 
 export function groundMaterial(night: boolean) {
-  const mat=new T.MeshStandardMaterial({color:night?"#626e59":"#80965f",roughness:1});
+  const mat=new T.MeshStandardMaterial({color:night?"#626e59":"#415d35",roughness:1});
   mat.onBeforeCompile=shader=>{
     shader.vertexShader="varying vec2 terrainXY;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nterrainXY=position.xy;");
     shader.fragmentShader=`varying vec2 terrainXY;

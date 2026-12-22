@@ -341,7 +341,11 @@ h1 {
   background: radial-gradient(ellipse, #f1f3e9, #e2e9df);
   isolation: isolate;
 }
-.viewport > div:first-child canvas {
+.mapSurface {
+  position: absolute;
+  inset: 0;
+}
+.mapSurface canvas {
   touch-action: none;
 }
 .schematic {
