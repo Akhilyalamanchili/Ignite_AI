@@ -153,8 +153,10 @@ function polygon(
   mesh.receiveShadow = true;
   group.add(mesh);
 }
-const asphalt = "#363d42",
-  paint = "#f6f4e5";
+const asphalt = "#333639",
+  paint = "#ecece6",
+  kerbWhite = "#c4c4be",
+  kerbBlack = "#1d1f22";
 export function district(g: Geometry, night: boolean) {
   const group = new T.Group(),
     b = new Batch(),
@@ -197,10 +199,10 @@ export function district(g: Geometry, night: boolean) {
         b,
         along(l, 0, -1.51),
         along(l, 1, -1.51),
-        0.1,
+        0.13,
         0.025,
         0.025,
-        "#e3cb84",
+        paint,
       );
     }
     approachMarkings(b,l,g);
@@ -217,45 +219,97 @@ export function district(g: Geometry, night: boolean) {
   }
   for (const m of g.anchors.medians) {
     const [a, q] = m.shape;
-    segment(b, a, q, m.width, 0.31, 0.14, "#d6d7c9");
-    segment(b, a, q, m.width * 0.77, 0.12, 0.33, "#8cae68");
-    for (const p of [a, q])
-      b.part("cylinder", p[0], 0.14, -p[1], m.width, 0.31, m.width, "#d6d7c9");
+    const dx = q[0] - a[0],
+      dy = q[1] - a[1],
+      len = Math.hypot(dx, dy),
+      ang = -Math.atan2(dx, dy),
+      nx = -dy / len,
+      ny = dx / len;
+    // Alternating black & white concrete median kerb blocks (Indian corridor style)
+    const blockLen = 1.05;
+    let idx = 0;
+    for (let d = 0; d < len; d += blockLen, idx++) {
+      const d1 = Math.min(len, d + blockLen);
+      const p0: Point = [a[0] + (dx * d) / len, a[1] + (dy * d) / len];
+      const p1: Point = [a[0] + (dx * d1) / len, a[1] + (dy * d1) / len];
+      segment(b, p0, p1, m.width, 0.30, 0.14, idx % 2 === 0 ? kerbWhite : kerbBlack);
+    }
+    // Inner soil/concrete cap strip
+    segment(b, a, q, Math.max(0.28, m.width * 0.56), 0.08, 0.31, "#6f736d");
+    // Rounded median nose caps
+    for (const p of [a, q]) {
+      b.part("cylinder", p[0], 0.14, -p[1], m.width, 0.30, m.width, kerbWhite);
+      b.part("cylinder", p[0], 0.31, -p[1], m.width * 0.65, 0.06, m.width * 0.65, "#f59e0b");
+    }
+    // Galvanized steel median guardrail + dark green anti-glare paddles on longer medians
+    if (len > 14) {
+      for (const side of [-1, 1]) {
+        const railOffset = side * Math.min(0.24, m.width * 0.26);
+        const r0: Point = [a[0] + nx * railOffset + (dx * 1.4) / len, a[1] + ny * railOffset + (dy * 1.4) / len];
+        const r1: Point = [q[0] + nx * railOffset - (dx * 1.4) / len, q[1] + ny * railOffset - (dy * 1.4) / len];
+        segment(b, r0, r1, 0.06, 0.18, 0.72, "#c6ccd0");
+      }
+      for (let d = 2; d < len - 2; d += 3.2) {
+        const px = a[0] + (dx * d) / len,
+          py = a[1] + (dy * d) / len;
+        b.box(px, 0.56, -py, 0.12, 0.50, 0.10, "#687075", ang);
+      }
+      for (let d = 1.6; d < len - 1.6; d += 1.6) {
+        const px = a[0] + (dx * d) / len,
+          py = a[1] + (dy * d) / len;
+        b.box(px, 1.05, -py, 0.08, 0.42, 0.24, "#1e4b2e", ang);
+      }
+    }
   }
-  for (const [x, y] of g.anchors.refuges)
-    b.part("cylinder", x, 0.09, -y, 1.5, 0.18, 1.5, "#dfcbaa");
+  for (const [x, y] of g.anchors.refuges) {
+    b.part("cylinder", x, 0.07, -y, 0.86, 0.12, 0.86, "#4e504c");
+    b.part("cylinder", x, 0.11, -y, 0.68, 0.08, 0.68, "#c2c3bc");
+  }
   for (const j of Object.values(g.junctions))
     polygon(group, j.polygon, 0.003, asphalt);
-  for (const a of g.walkingAreas) polygon(group, a.shape, 0.14, "#ddc7ab");
+  // Keep exact SUMO walking-area polygons so every junction corner joins flush
+  // with both sidewalks, kerbs, and pedestrian crossing tactile strips.
+  for (const a of g.walkingAreas) polygon(group, a.shape, 0.095, "#636561");
   for (const l of g.sidewalks) {
-    segment(b, l.shape[0], l.stopLine, l.width, 0.22, 0.03, "#ddc2a5");
-    for (let i = 1; i < l.length; i += 2.6) {
+    const sw = 1.25;
+    const roadEdge = -l.width * 0.5;
+    const centerOffset = roadEdge + sw * 0.5;
+    segment(
+      b,
+      along(l, 0, centerOffset),
+      along(l, 1, centerOffset),
+      sw,
+      0.16,
+      0.015,
+      "#636561",
+    );
+    for (let i = 0; i < l.length; i += 2.1) {
       segment(
         b,
-        along(l, i / l.length, -1.3),
-        along(l, i / l.length, 1.3),
-        0.035,
-        0.012,
-        0.145,
-        "#baaa93",
+        along(l, i / l.length, roadEdge + 0.04),
+        along(l, i / l.length, roadEdge + sw),
+        0.025,
+        0.01,
+        0.10,
+        "#4e504c",
       );
       segment(
         b,
-        along(l, i / l.length, -1.37),
-        along(l, Math.min(1, (i + 1.3) / l.length), -1.37),
-        0.24,
-        0.25,
-        0.03,
-        "#d6b973",
+        along(l, i / l.length, roadEdge + 0.06),
+        along(l, Math.min(1, (i + 1.05) / l.length), roadEdge + 0.06),
+        0.15,
+        0.17,
+        0.02,
+        kerbWhite,
       );
       segment(
         b,
-        along(l, Math.min(1, (i + 1.3) / l.length), -1.37),
-        along(l, Math.min(1, (i + 2.6) / l.length), -1.37),
-        0.24,
-        0.25,
-        0.03,
-        "#484b45",
+        along(l, Math.min(1, (i + 1.05) / l.length), roadEdge + 0.06),
+        along(l, Math.min(1, (i + 2.1) / l.length), roadEdge + 0.06),
+        0.15,
+        0.17,
+        0.02,
+        kerbBlack,
       );
     }
   }
@@ -305,8 +359,8 @@ export function district(g: Geometry, night: boolean) {
       const gap=Math.hypot(x-point[0],y-point[1]);
       if(gap<distance) {distance=gap; entrance=point;}
     }
-    segment(b,[x,y],entrance,distance>25 ? 3.8 : 2.7,.06,-.035,"#b4aa96");
-    b.box(x,-.045,-y,17,.08,14,"#bbaf99");
+    segment(b,[x,y],entrance,1.6,.04,-.035,"#5f615d");
+    b.box(x,-.045,-y,16,.07,13,"#6f716d");
   }
   g.anchors.buildings.forEach(([x, y], i) => {
     if (gardenLot(i)) { garden(b,x,-y,i); return; }
@@ -316,10 +370,10 @@ export function district(g: Geometry, night: boolean) {
       floors = 1 + ((i * 13) % 3),
       h = 3.1 * floors + 1.2,
       c = walls[(i * 11 + Math.floor(i/5)) % walls.length];
-    b.box(x, 0.18, z, w + 2, 0.42, d + 2, "#ddd3be");
+    b.box(x, 0.18, z, w + 1.8, 0.44, d + 1.8, "#5d605c");
     b.box(x, h / 2 + 0.3, z, w, h, d, c);
-    b.box(x, h + 0.35, z, w + 0.55, 0.4, d + 0.55, "#ede2cf");
-    b.box(x, h + 0.58, z, w - 0.65, 0.14, d - 0.65, ["#968875","#897a70","#969993","#a78270"][i%4]);
+    b.box(x, h + 0.35, z, w + 0.55, 0.38, d + 0.55, "#dfd7c8");
+    b.box(x, h + 0.58, z, w - 0.65, 0.14, d - 0.65, ["#525552","#4b4d4c","#565957","#5d524e"][i%4]);
     for (const side of [-1, 1]) {
       b.box(x, h + 0.8, z + (side * d) / 2, w + 0.1, 0.65, 0.25, c);
       b.box(x + (side * w) / 2, h + 0.8, z, 0.25, 0.65, d, c);

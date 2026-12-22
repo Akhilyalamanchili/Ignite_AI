@@ -12,6 +12,7 @@ export const frames: {
   current?: Snapshot;
   time: number;
   stepped: boolean;
+  transition?: { durationMs: number; reset: boolean };
 } = { time: 0, stepped: false };
 const fixedFrames:typeof frames={time:0,stepped:false};
 export const frameFor=(name?:WorldName)=>name==="fixed"?fixedFrames:frames;
@@ -62,11 +63,15 @@ export function connect() {
         if(!dual.fixed || !dual.dynamic) { useSim.setState({error:"This viewer needs the Module 2 dual engine."}); return; }
         const prev=useSim.getState();
         const reset=prev.dual?.generation!==dual.generation || dual.tick<(prev.dual?.tick??0);
+        const now = performance.now();
         for(const name of ["fixed","dynamic"] as const) {
           const f=frameFor(name), next=dual[name];
           if(reset || !prev.live || next.tick!==f.current?.tick) {
             f.previous=prev.live && !reset && next.tick===(f.current?.tick??-2)+1 ? f.current : next;
-            f.time=performance.now(); f.stepped=!next.control.playing;
+            f.time = now;
+            f.stepped = !next.control.playing;
+            const speed = next.control.speed > 0 ? next.control.speed : 1;
+            f.transition = { durationMs: 1000 / speed, reset: reset || !prev.live };
           }
           f.current=next;
         }

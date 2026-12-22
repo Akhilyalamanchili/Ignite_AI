@@ -39,7 +39,7 @@ export function approachMarkings(batch: Batch, lane: Lane, geo: Geometry) {
 // World coordinates keep the aggregate continuous through the junction polygons.
 // Filter fine grain by screen footprint to avoid flicker in the overhead camera.
 export function asphaltFinish(material: MeshStandardMaterial) {
-  material.roughness = .96;
+  material.roughness = .91;
   material.onBeforeCompile = shader => {
     shader.vertexShader = "varying vec2 pavement; varying float wheelWear;\n" +
       shader.vertexShader.replace("#include <project_vertex>",`
@@ -59,9 +59,10 @@ export function asphaltFinish(material: MeshStandardMaterial) {
         return mix(mix(stone(i),stone(i+vec2(1,0)),f.x),mix(stone(i+vec2(0,1)),stone(i+vec2(1)),f.x),f.y);
       }
       `+shader.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
-        float closeDetail=1.-smoothstep(.025,.16,length(fwidth(pavement)));
-        float wear=1.-smoothstep(.035,.14,abs(abs(wheelWear)-.25));
-        diffuseColor.rgb *= .96+.21*(roadNoise(pavement*.19)-.5)
-            +.17*(roadNoise(pavement*18.)-.5)*closeDetail-.095*wear;`);
+        float closeDetail=1.-smoothstep(.02,.19,length(fwidth(pavement)));
+        float wear=1.-smoothstep(.03,.15,abs(abs(wheelWear)-.27));
+        float patchVar=(roadNoise(pavement*.09)-.5)*.16+(roadNoise(pavement*.31)-.5)*.12;
+        float grit=(roadNoise(pavement*16.)-.5)*.22*closeDetail+(roadNoise(pavement*42.)-.5)*.14*closeDetail;
+        diffuseColor.rgb *= clamp(.96+patchVar+grit-.13*wear,.68,1.22);`);
   };
 }

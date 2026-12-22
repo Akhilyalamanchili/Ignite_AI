@@ -34,7 +34,7 @@ export function Schematic(p: ViewProps & {sharedHover?:string; onHover?:(lane:st
         ) * p.zoom;
       const center = p.geo.junctions[p.focus]?.center[0] || 0;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = p.night ? "#1b2c34" : "#e7ebdf";
+      ctx.fillStyle = p.night ? "#1b1f24" : "#eceae4";
       ctx.fillRect(0, 0, w, h);
       const xy = ([x, y]: Point): Point => [
         w / 2 + (x - center) * z,
@@ -61,7 +61,7 @@ export function Schematic(p: ViewProps & {sharedHover?:string; onHover?:(lane:st
       for (const l of p.geo.lanes) {
         path(
           l.shape,
-          p.sharedHover===l.id?"#57bdb2":p.s?.blocks[l.id] ? "#F97316" : "#4c575b",
+          p.sharedHover===l.id?"#f59e0b":p.s?.blocks[l.id] ? "#FF6969" : "#4c575b",
           l.width - 0.07,
         );
         const [a, b] = [xy(l.shape[0]), xy(l.stopLine)];

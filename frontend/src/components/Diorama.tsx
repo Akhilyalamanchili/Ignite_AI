@@ -142,8 +142,17 @@ function Fixtures({
   s?: Snapshot;
   night: boolean;
 }) {
-  const fixtures = useMemo(() => {
-    const b = new Batch();
+  const signalData = useMemo(() => {
+    const heads: {
+      id: string;
+      x: number;
+      z: number;
+      a: number;
+      raw: string;
+      pedX: number;
+      pedZ: number;
+      pedWalk: boolean;
+    }[] = [];
     for (const j of Object.values(geo.junctions)) {
       for (const l of geo.lanes.filter(
         (l) => l.junction === j.id && l.index === 1,
@@ -155,45 +164,58 @@ function Fixtures({
         )?.[0];
         const raw =
           s?.signals[j.id]?.stateStr[Number(index)]?.toLowerCase() || "r";
-        b.box(p[0], 4.95, -p[1], 0.75, 2, 0.55, "#263535", a);
-        for (const [i, c] of ["r", "y", "g"].entries()) {
-          b.part(
-            "ball",
-            p[0] + Math.sin(a) * 0.33,
-            5.57 - i * 0.58,
-            -p[1] + Math.cos(a) * 0.33,
-            0.43,
-            0.43,
-            0.4,
-            raw === c ? ["#EF4444", "#F59E0B", "#22C55E"][i] : "#43504b",
-          );
-        }
-        if (night)
-          b.part(
-            "cylinder",
-            p[0],
-            0.045,
-            -p[1],
-            1.8,
-            0.025,
-            1.8,
-            raw === "g" ? "#548d68" : raw === "y" ? "#a78b54" : "#96564f",
-          );
         const end = along(l, 0.97, 2.3);
-        b.box(
-          end[0],
-          2.4,
-          -end[1],
-          0.5,
-          0.8,
-          0.4,
-          s?.signals[j.id]?.pedWalkActive ? "#2563EB" : "#b6433d",
+        heads.push({
+          id: `${j.id}-${l.id}`,
+          x: p[0],
+          z: -p[1],
           a,
-        );
+          raw,
+          pedX: end[0],
+          pedZ: -end[1],
+          pedWalk: Boolean(s?.signals[j.id]?.pedWalkActive),
+        });
       }
     }
+    return heads;
+  }, [geo, s?.signals]);
+
+  const fixtures = useMemo(() => {
+    const b = new Batch();
+    for (const h of signalData) {
+      const fx = Math.sin(h.a),
+        fz = Math.cos(h.a);
+      // Mounting hanger bracket connecting cleanly to the cantilever arm at y=5.45
+      b.box(h.x, 5.42, h.z, 0.16, 0.9, 0.16, "#4d545c", h.a);
+      // Slim safety yellow backplate trim + matte charcoal aluminum signal head
+      b.box(h.x - fx * 0.04, 4.92, h.z - fz * 0.04, 0.88, 2.02, 0.10, "#eab308", h.a);
+      b.box(h.x, 4.92, h.z, 0.76, 1.90, 0.44, "#1a1d21", h.a);
+      // Top visor hoods over each of the 3 LED lamps
+      for (let i = 0; i < 3; i++) {
+        const ly = 5.48 - i * 0.56;
+        b.box(h.x + fx * 0.30, ly + 0.17, h.z + fz * 0.30, 0.48, 0.07, 0.28, "#14171a", h.a);
+        b.box(h.x + fx * 0.24 - fz * 0.22, ly, h.z + fz * 0.24 + fx * 0.22, 0.05, 0.34, 0.22, "#14171a", h.a);
+        b.box(h.x + fx * 0.24 + fz * 0.22, ly, h.z + fz * 0.24 - fx * 0.22, 0.05, 0.34, 0.22, "#14171a", h.a);
+      }
+      // Subtle colored road pool under the signal at night
+      if (night)
+        b.part(
+          "cylinder",
+          h.x,
+          0.04,
+          h.z,
+          2.2,
+          0.02,
+          2.2,
+          h.raw === "g" ? "#1e6e3e" : h.raw === "y" ? "#7a5b14" : "#782824",
+        );
+      // Pedestrian signal post + matte charcoal housing
+      b.part("cylinder", h.pedX, 1.25, h.pedZ, 0.12, 2.5, 0.12, "#4a5159");
+      b.box(h.pedX, 2.55, h.pedZ, 0.48, 0.76, 0.34, "#1a1d21", h.a);
+    }
     return b.make();
-  }, [geo, s?.signals, night]);
+  }, [signalData, night]);
+
   useEffect(
     () => () => {
       fixtures.traverse((o) => {
@@ -205,7 +227,67 @@ function Fixtures({
     },
     [fixtures],
   );
-  return <primitive object={fixtures} />;
+
+  const litColors = ["#ff2e22", "#ffb800", "#1ee869"];
+  const offColors = ["#331918", "#332a15", "#133320"];
+
+  return (
+    <group>
+      <primitive object={fixtures} />
+      {signalData.map((h) => {
+        const fx = Math.sin(h.a),
+          fz = Math.cos(h.a);
+        return (
+          <group key={h.id}>
+            {(["r", "y", "g"] as const).map((c, i) => {
+              const on = h.raw === c;
+              const ly = 5.48 - i * 0.56;
+              return (
+                <group
+                  key={c}
+                  position={[h.x + fx * 0.25, ly, h.z + fz * 0.25]}
+                >
+                  <mesh>
+                    <sphereGeometry args={[0.19, 14, 14]} />
+                    <meshBasicMaterial
+                      color={on ? litColors[i] : offColors[i]}
+                      toneMapped={!on}
+                    />
+                  </mesh>
+                  {on && (
+                    <mesh position={[fx * 0.04, 0, fz * 0.04]}>
+                      <sphereGeometry args={[0.31, 12, 12]} />
+                      <meshBasicMaterial
+                        color={litColors[i]}
+                        transparent
+                        opacity={night ? 0.34 : 0.22}
+                        depthWrite={false}
+                        toneMapped={false}
+                      />
+                    </mesh>
+                  )}
+                </group>
+              );
+            })}
+            {/* Pedestrian signal emissive lens */}
+            <mesh
+              position={[
+                h.pedX + fx * 0.19,
+                2.55,
+                h.pedZ + fz * 0.19,
+              ]}
+            >
+              <sphereGeometry args={[0.15, 12, 12]} />
+              <meshBasicMaterial
+                color={h.pedWalk ? "#38bdf8" : "#ff3b30"}
+                toneMapped={false}
+              />
+            </mesh>
+          </group>
+        );
+      })}
+    </group>
+  );
 }
 function Barricade({ x, y, angle }: { x: number; y: number; angle: number }) {
   const ref = useRef<T.Group>(null),
@@ -270,31 +352,33 @@ export function World(p: ViewProps & { portal: React.RefObject<HTMLDivElement>; 
     metric = s?.lanes[hover];
   return (
     <>
-      <color attach="background" args={[night ? "#182a39" : "#c9dce2"]} />
-      <fog attach="fog" args={[night ? "#182a39" : "#c9dce2", 345, 900]} />
+      <color attach="background" args={[night ? "#131922" : "#bed2df"]} />
+      <fog attach="fog" args={[night ? "#131922" : "#bed2df", 380, 960]} />
       <ambientLight
-        intensity={night ? 0.56 : .69}
-        color={night ? "#abbfed" : "#fff8e8"}
+        intensity={night ? 0.26 : 0.30}
+        color={night ? "#8fa8d6" : "#fff6e5"}
       />
       <hemisphereLight
         args={[
-          night ? "#a9caff" : "#ecf4ff",
-          night ? "#394858" : "#c1c8b4",
-          night ? 0.95 : 1.21,
+          night ? "#7fa6db" : "#d9ebff",
+          night ? "#232d38" : "#44523c",
+          night ? 0.42 : 0.56,
         ]}
       />
       <directionalLight
-        position={[-120, 210, -85]}
-        intensity={night ? 0.55 : 2.17}
-        color={night ? "#c4d7ff" : "#fff1de"}
+        position={[-165, 138, 115]}
+        intensity={night ? 0.78 : 2.8}
+        color={night ? "#b9d0fa" : "#fff2d9"}
         castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-235}
-        shadow-camera-right={235}
-        shadow-camera-top={155}
-        shadow-camera-bottom={-155}
-        shadow-camera-far={550}
-        shadow-normalBias={0.06}
+        shadow-mapSize={[4096, 4096]}
+        shadow-camera-left={-320}
+        shadow-camera-right={320}
+        shadow-camera-top={230}
+        shadow-camera-bottom={-230}
+        shadow-camera-near={10}
+        shadow-camera-far={760}
+        shadow-bias={-0.0003}
+        shadow-normalBias={0.045}
       />
       <mesh material={ground} position-y={-0.095} rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[3800, 3800]} />

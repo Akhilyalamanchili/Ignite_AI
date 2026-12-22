@@ -1,4 +1,4 @@
-import { Decisions, Algorithm, DataPanel } from "./Module2Panels";
+import { Decisions, Algorithm } from "./Module2Panels";
 import { useState } from "react";
 import { X, SlidersHorizontal } from "lucide-react";
 import type { Geometry, Snapshot } from "../types/sim";
@@ -26,7 +26,7 @@ export function Drawer({
         </button>
       </div>
       <div className="tabs">
-        {["Traffic", "Decisions", "Algorithm", "Data"].map((t) => (
+        {["Traffic", "Decisions", "Algorithm"].map((t) => (
           <button
             key={t}
             className={t === tab ? "sel" : ""}
@@ -75,24 +75,6 @@ export function Drawer({
                     <b>{v}</b>
                   </label>
                 ))}
-              <h4>
-                Vehicle mix <small>relative weights</small>
-              </h4>
-              {Object.entries(s.control.mix).map(([id, v]) => (
-                <label key={id} className="slider">
-                  {id}
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    value={v}
-                    onChange={(e) =>
-                      command("SET_MIX", { [id]: +e.target.value })
-                    }
-                  />
-                  <b>{v}</b>
-                </label>
-              ))}
               <h4>Lane closures</h4>
               <div className="wrap">
                 {incoming.map((l) => (
@@ -120,16 +102,8 @@ export function Drawer({
               </div>
             </>
           )}
-          {tab==="Traffic" && <details><summary>Approach metrics and corridor spillback</summary>
-            {Object.entries(s.approaches).filter(([edge])=>edge.endsWith(junction)).map(([edge,m])=><section className="approach" key={edge}>
-              <strong>{edge}</strong> · {m.rawQueue} queued ({m.pcuQueue} PCU)<progress max={100} value={m.occupancy}/>
-              <div>{m.occupancy}% occupied · {m.densityPcuPerKmPerOpenLane??"Closed"} PCU/km/open lane</div>
-              <div>Longest wait {m.maxWait}s</div></section>)}
-            {Object.entries(s.corridors).map(([edge,value])=><p key={edge}>{edge} · {Math.round(value*100)}% spillback</p>)}
-          </details>}
-          {tab==="Decisions" && <Decisions/>}
-          {tab==="Algorithm" && dual && <Algorithm dual={dual} tls={junction}/>}
-          {tab==="Data" && dual && <DataPanel dual={dual}/>}
+          {tab === "Decisions" && <Decisions />}
+          {tab === "Algorithm" && dual && <Algorithm dual={dual} tls={junction} />}
         </>
       )}
     </aside>

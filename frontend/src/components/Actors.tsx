@@ -17,11 +17,11 @@ export const lengths: Record<string, number> = {
 function model(type: string, n: number, night: boolean) {
   const b = new Batch(),
     len = lengths[type],
-    wheel = "#343c3b",
-    glass = "#384f5e";
-  const car = ["#e3e3db", "#405e77", "#9f473e", "#b0bac0", "#617d74"][n % 5];
-  const busPaint = ["#327b78", "#bd6548", "#677e9a", "#a25945", "#458398"][n%5];
-  const cabPaint = ["#477f84", "#ae8056", "#779181", "#99715f", "#607d95"][n%5];
+    wheel = "#1f2326",
+    glass = "#1e3a52";
+  const car = ["#f8f8f5", "#ef4444", "#38bdf8", "#f59e0b", "#e2e8f0"][n % 5];
+  const busPaint = ["#f59e0b", "#2563eb", "#f97316", "#10b981", "#ef4444"][n%5];
+  const cabPaint = ["#f97316", "#3b82f6", "#eab308", "#10b981", "#ef4444"][n%5];
   const w =
     (
       {
@@ -43,7 +43,7 @@ function model(type: string, n: number, night: boolean) {
         0.48,
         0.35,
         1.65,
-        ["#b74736", "#52595c", "#4267aa"][n % 3],
+        ["#ef4444", "#3b82f6", "#f59e0b"][n % 3],
       );
       for (const z of [-0.72, 0.72])
         {
@@ -63,12 +63,12 @@ function model(type: string, n: number, night: boolean) {
         b.part("ball",side*.22,1.05,-.22,.17,.21,.52,"#9c755a");
         b.box(side*.18,.47,-.68,.055,.36,.07,"#8e9796");
       }
-      b.part("ball",0,1.15,-.03,.43,.59,.36,["#9d5544","#4e7376","#5a637e"][n%3]);
-      b.part("ball",0,1.57,-.09,.35,.39,.37,"#333e44");
+      b.part("ball",0,1.15,-.03,.43,.59,.36,["#f8fafc","#fb923c","#38bdf8"][n%3]);
+      b.part("ball",0,1.57,-.09,.35,.39,.37,["#f1f5f9","#facc15","#e2e8f0"][n%3]);
       b.part("ball",0,1.59,-.22,.31,.14,.14,glass);
-      b.box(0,.72,.79,.18,.09,.09,"#b84239");
+      b.box(0,.72,.79,.18,.09,.09,"#ff3b30");
     } else {
-    b.box(0, 0.48 + lift, 0, 0.35, 0.8, 0.3, "#506273");
+    b.box(0, 0.48 + lift, 0, 0.35, 0.8, 0.3, "#475569");
     b.box(
       0,
       1.03 + lift,
@@ -76,7 +76,7 @@ function model(type: string, n: number, night: boolean) {
       0.47,
       0.62,
       0.33,
-      ["#c17143", "#488180", "#a94840", "#eed68c"][n % 4],
+      ["#fb7185", "#38bdf8", "#facc15", "#f8fafc"][n % 4],
     );
     b.part(
       "ball",
@@ -108,22 +108,22 @@ function model(type: string, n: number, night: boolean) {
       h * 0.78,
       len * 0.97,
       type === "auto"
-        ? "#248447"
+        ? "#16a34a"
         : type === "bus"
           ? busPaint
           : type === "truck"
             ? cabPaint
             : type === "van"
-              ? "#eeeae0"
+              ? "#f8fafc"
               : car,
     );
     if (type === "auto") {
       b.box(0,1.34,-.67,w*.87,.58,.08,glass);
       b.box(0,1.02,.39,w*.84,.32,.28,"#483d32");
       for(const side of [-1,1]) b.box(side*w*.43,1.35,.56,.08,.7,.1,"#333e37");
-      b.part("body",0,1.72,-.03,w*1.03,.29,len*.88,"#e3b943");
-      b.part("body",0,.84,-.94,w*.61,.6,.67,"#2f7c53");
-      b.part("ball",0,.93,-1.19,.27,.23,.08,"#e8e6cf");
+      b.part("body",0,1.72,-.03,w*1.03,.29,len*.88,"#facc15");
+      b.part("body",0,.84,-.94,w*.61,.6,.67,"#16a34a");
+      b.part("ball",0,.93,-1.19,.27,.23,.08,"#fff9d6");
       b.box(0,1.36,.89,w*.88,.55,.08,"#353e39");
     } else if (type === "car") {
       const hatch = n === 1 || n === 3;
@@ -149,9 +149,9 @@ function model(type: string, n: number, night: boolean) {
         b.box(-w*.507,1.25,z,.08,2.05,.91,"#2c393b");
         for(const pane of [-1,1]) b.box(-w*.528,1.63,z+.21*pane,.035,.96,.34,glass);
       }
-      b.box(0, 2.54, 0, w * 1.02, 0.25, len * 0.98, "#f3e1b8");
+      b.box(0, 2.54, 0, w * 1.02, 0.25, len * 0.98, "#fafaf8");
       for (let z = -4.4; z < 4.8; z += 1.17)
-        b.box(0, 2.09, z, w * 1.018, 0.75, 0.09, "#efe2cb");
+        b.box(0, 2.09, z, w * 1.018, 0.75, 0.09, "#f5f5f0");
     } else {
       b.box(0, 1.6, -len * 0.31, w * 0.92, 0.67, len * 0.29, glass);
       b.box(
@@ -161,7 +161,7 @@ function model(type: string, n: number, night: boolean) {
         w,
         0.15,
         len * 0.32,
-        type === "truck" ? cabPaint : "#eeeae0",
+        type === "truck" ? cabPaint : "#f8fafc",
       );
       b.box(
         0,
@@ -170,7 +170,7 @@ function model(type: string, n: number, night: boolean) {
         w,
         1.86,
         len * 0.64,
-        type === "truck" ? "#b6bfc0" : "#f2f0e8",
+        type === "truck" ? "#e5e7eb" : "#f8fafc",
       );
       b.box(0,1.52,-len*.475,w*.84,.59,.09,glass);
       b.box(0,1.64,len*.492,.035,1.55,.07,"#727976");
@@ -208,9 +208,9 @@ function model(type: string, n: number, night: boolean) {
         w * 0.22,
         0.17,
         0.08,
-        night ? "#fff7af" : "#eee6cb",
+        night ? "#fff9b0" : "#fff9e6",
       );
-      b.box(side * w * 0.35, 0.78, len * 0.49, w * 0.17, 0.16, 0.08, "#c43a2c");
+      b.box(side * w * 0.35, 0.78, len * 0.49, w * 0.17, 0.16, 0.08, "#ff3b30");
     }
   }
   const glazing = new T.Color(glass);
@@ -243,6 +243,10 @@ function model(type: string, n: number, night: boolean) {
   parts.forEach((g) => g.dispose());
   return merged;
 }
+
+type RenderPose = { x: number; z: number; yaw: number };
+type ActorMotion = { from: RenderPose; sample: RenderPose; displayed: RenderPose };
+
 export function Actors({
   s,
   night,
@@ -257,7 +261,7 @@ export function Actors({
   const frames=frameFor(worldName);
   const material = useMemo(
     () => {
-      const finish = new T.MeshStandardMaterial({vertexColors:true,roughness:.54,metalness:.12});
+      const finish = new T.MeshStandardMaterial({vertexColors:true,roughness:.36,metalness:.22});
       finish.onBeforeCompile = shader => {
         shader.vertexShader = "attribute float glazing; varying float windowPane;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nwindowPane=glazing;");
         shader.fragmentShader = "varying float windowPane;\n"+shader.fragmentShader
@@ -295,48 +299,69 @@ export function Actors({
     },
     [groups],
   );
-  const prev = useMemo(
-    () =>
-      new Map<string, Pose>(
-        [
-          ...(frames.previous?.vehicles || []),
-          ...(frames.previous?.pedestrians || []),
-        ].map((v) => [v.id, v]),
-      ),
-    [s.tick, s.control.seed],
-  );
+  const rendered = useRef(new Map<string, ActorMotion>());
+  const lastFrames = useRef(frames);
+  const lastTransition = useRef(frames.transition);
   const ring = useRef<T.Mesh>(null),
     obj = useMemo(() => new T.Object3D(), []);
   const glow = useRef<T.InstancedMesh>(null),
     pulse = useRef<T.InstancedMesh>(null);
-  useFrame(() => {
-    const t = Math.min(
-      1,
-      ((performance.now() - frames.time) * s.control.speed) / 1000,
-    );
+  useFrame((_, delta) => {
+    const snapshot = frames.current ?? s;
+    const { transition } = frames;
+    let previousPoses: Map<string, ActorMotion> | undefined;
+    const sameWorld = frames === lastFrames.current;
+    if (!sameWorld || transition !== lastTransition.current) {
+      // Carry both the interpolation point and the visible pose across ticks.
+      if (sameWorld && transition && !transition.reset) previousPoses = rendered.current;
+      rendered.current = new Map();
+      lastFrames.current = frames;
+      lastTransition.current = transition;
+    }
+    const t = transition
+      ? T.MathUtils.clamp((performance.now() - frames.time) / transition.durationMs, 0, 1)
+      : 1;
+    // Smooth small changes in velocity when snapshots arrive at uneven intervals.
+    const responseMs = T.MathUtils.clamp((transition?.durationMs ?? 1000) * 0.07, 25, 80);
+    const blend = -Math.expm1((-delta * 1000) / responseMs);
     let lights = 0,
       born = 0;
     for (const g of groups.values()) g.count = 0;
     if (ring.current) ring.current.visible = false;
     function draw(v: Pose, type: string) {
-      const old = prev.get(v.id) || v,
-        delta = ((v.angle - old.angle + 540) % 360) - 180,
-        a = (-(old.angle + delta * t) * Math.PI) / 180;
-      const x = old.x + (v.x - old.x) * t + (Math.sin(a) * lengths[type]) / 2,
-        z = -old.y - (v.y - old.y) * t + (Math.cos(a) * lengths[type]) / 2;
       const g = groups.get(type + (Number(v.id.slice(1)) % 5))!;
       if (g.count >= g.mesh.instanceMatrix.count) return;
+      const targetYaw = -T.MathUtils.degToRad(v.angle);
+      const halfLength = lengths[type] / 2;
+      const targetX = v.x + Math.sin(targetYaw) * halfLength;
+      const targetZ = -v.y + Math.cos(targetYaw) * halfLength;
+      let motion = rendered.current.get(v.id);
+      if (!motion) {
+        const previous = previousPoses?.get(v.id);
+        const from = previous?.sample ?? { x: targetX, z: targetZ, yaw: targetYaw };
+        motion = { from, sample: { ...from }, displayed: previous?.displayed ?? { ...from } };
+        rendered.current.set(v.id, motion);
+      }
+      const { from, sample, displayed } = motion;
+      const turn = T.MathUtils.euclideanModulo(targetYaw - from.yaw + Math.PI, 2 * Math.PI) - Math.PI;
+      sample.x = T.MathUtils.lerp(from.x, targetX, t);
+      sample.z = T.MathUtils.lerp(from.z, targetZ, t);
+      sample.yaw = from.yaw + turn * t;
+      displayed.x = T.MathUtils.lerp(displayed.x, sample.x, blend);
+      displayed.z = T.MathUtils.lerp(displayed.z, sample.z, blend);
+      displayed.yaw = T.MathUtils.lerp(displayed.yaw, sample.yaw, blend);
+      const { x, z, yaw } = displayed;
       obj.position.set(
         x,
         type === "pedestrian"
           ? 0.16 +
               0.045 *
-                Math.abs(Math.sin((s.tick + t) * 6)) *
+                Math.abs(Math.sin((snapshot.tick + t) * 6)) *
                 Math.min(1, v.speed)
           : 0.035,
         z,
       );
-      obj.rotation.set(0, a, 0);
+      obj.rotation.set(0, yaw, 0);
       obj.scale.setScalar(1);
       obj.updateMatrix();
       g.mesh.setMatrixAt(g.count, obj.matrix);
@@ -363,7 +388,7 @@ export function Actors({
           const brake = side === 1;
           if (brake && !(v as Vehicle).isBraking && v.speed >= 0.5) continue;
           const d = side * (lengths[type] / 2 + 0.5);
-          obj.position.set(x + Math.sin(a) * d, 0.07, z + Math.cos(a) * d);
+          obj.position.set(x + Math.sin(yaw) * d, 0.07, z + Math.cos(yaw) * d);
           obj.rotation.set(-Math.PI / 2, 0, 0);
           obj.scale.set(1, brake ? 0.7 : 1.6, 1);
           obj.updateMatrix();
@@ -375,8 +400,8 @@ export function Actors({
         }
       }
     }
-    for (const v of s.vehicles) draw(v, v.type);
-    for (const p of s.pedestrians) draw(p, "pedestrian");
+    for (const v of snapshot.vehicles) draw(v, v.type);
+    for (const p of snapshot.pedestrians) draw(p, "pedestrian");
     groups.forEach((g) => {
       g.mesh.count = g.count;
       g.mesh.instanceMatrix.needsUpdate = true;
