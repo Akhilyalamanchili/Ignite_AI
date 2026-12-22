@@ -17,11 +17,11 @@ export const lengths: Record<string, number> = {
 function model(type: string, n: number, night: boolean) {
   const b = new Batch(),
     len = lengths[type],
-    wheel = "#343c3b",
-    glass = "#384f5e";
-  const car = ["#e3e3db", "#405e77", "#9f473e", "#b0bac0", "#617d74"][n % 5];
-  const busPaint = ["#327b78", "#bd6548", "#677e9a", "#a25945", "#458398"][n%5];
-  const cabPaint = ["#477f84", "#ae8056", "#779181", "#99715f", "#607d95"][n%5];
+    wheel = "#1f2326",
+    glass = "#1e3a52";
+  const car = ["#f8f8f5", "#ef4444", "#38bdf8", "#f59e0b", "#e2e8f0"][n % 5];
+  const busPaint = ["#f59e0b", "#2563eb", "#f97316", "#10b981", "#ef4444"][n%5];
+  const cabPaint = ["#f97316", "#3b82f6", "#eab308", "#10b981", "#ef4444"][n%5];
   const w =
     (
       {
@@ -43,7 +43,7 @@ function model(type: string, n: number, night: boolean) {
         0.48,
         0.35,
         1.65,
-        ["#b74736", "#52595c", "#4267aa"][n % 3],
+        ["#ef4444", "#3b82f6", "#f59e0b"][n % 3],
       );
       for (const z of [-0.72, 0.72])
         {
@@ -63,12 +63,12 @@ function model(type: string, n: number, night: boolean) {
         b.part("ball",side*.22,1.05,-.22,.17,.21,.52,"#9c755a");
         b.box(side*.18,.47,-.68,.055,.36,.07,"#8e9796");
       }
-      b.part("ball",0,1.15,-.03,.43,.59,.36,["#9d5544","#4e7376","#5a637e"][n%3]);
-      b.part("ball",0,1.57,-.09,.35,.39,.37,"#333e44");
+      b.part("ball",0,1.15,-.03,.43,.59,.36,["#f8fafc","#fb923c","#38bdf8"][n%3]);
+      b.part("ball",0,1.57,-.09,.35,.39,.37,["#f1f5f9","#facc15","#e2e8f0"][n%3]);
       b.part("ball",0,1.59,-.22,.31,.14,.14,glass);
-      b.box(0,.72,.79,.18,.09,.09,"#b84239");
+      b.box(0,.72,.79,.18,.09,.09,"#ff3b30");
     } else {
-    b.box(0, 0.48 + lift, 0, 0.35, 0.8, 0.3, "#506273");
+    b.box(0, 0.48 + lift, 0, 0.35, 0.8, 0.3, "#475569");
     b.box(
       0,
       1.03 + lift,
@@ -76,7 +76,7 @@ function model(type: string, n: number, night: boolean) {
       0.47,
       0.62,
       0.33,
-      ["#c17143", "#488180", "#a94840", "#eed68c"][n % 4],
+      ["#fb7185", "#38bdf8", "#facc15", "#f8fafc"][n % 4],
     );
     b.part(
       "ball",
@@ -108,22 +108,22 @@ function model(type: string, n: number, night: boolean) {
       h * 0.78,
       len * 0.97,
       type === "auto"
-        ? "#248447"
+        ? "#16a34a"
         : type === "bus"
           ? busPaint
           : type === "truck"
             ? cabPaint
             : type === "van"
-              ? "#eeeae0"
+              ? "#f8fafc"
               : car,
     );
     if (type === "auto") {
       b.box(0,1.34,-.67,w*.87,.58,.08,glass);
       b.box(0,1.02,.39,w*.84,.32,.28,"#483d32");
       for(const side of [-1,1]) b.box(side*w*.43,1.35,.56,.08,.7,.1,"#333e37");
-      b.part("body",0,1.72,-.03,w*1.03,.29,len*.88,"#e3b943");
-      b.part("body",0,.84,-.94,w*.61,.6,.67,"#2f7c53");
-      b.part("ball",0,.93,-1.19,.27,.23,.08,"#e8e6cf");
+      b.part("body",0,1.72,-.03,w*1.03,.29,len*.88,"#facc15");
+      b.part("body",0,.84,-.94,w*.61,.6,.67,"#16a34a");
+      b.part("ball",0,.93,-1.19,.27,.23,.08,"#fff9d6");
       b.box(0,1.36,.89,w*.88,.55,.08,"#353e39");
     } else if (type === "car") {
       const hatch = n === 1 || n === 3;
@@ -149,9 +149,9 @@ function model(type: string, n: number, night: boolean) {
         b.box(-w*.507,1.25,z,.08,2.05,.91,"#2c393b");
         for(const pane of [-1,1]) b.box(-w*.528,1.63,z+.21*pane,.035,.96,.34,glass);
       }
-      b.box(0, 2.54, 0, w * 1.02, 0.25, len * 0.98, "#f3e1b8");
+      b.box(0, 2.54, 0, w * 1.02, 0.25, len * 0.98, "#fafaf8");
       for (let z = -4.4; z < 4.8; z += 1.17)
-        b.box(0, 2.09, z, w * 1.018, 0.75, 0.09, "#efe2cb");
+        b.box(0, 2.09, z, w * 1.018, 0.75, 0.09, "#f5f5f0");
     } else {
       b.box(0, 1.6, -len * 0.31, w * 0.92, 0.67, len * 0.29, glass);
       b.box(
@@ -161,7 +161,7 @@ function model(type: string, n: number, night: boolean) {
         w,
         0.15,
         len * 0.32,
-        type === "truck" ? cabPaint : "#eeeae0",
+        type === "truck" ? cabPaint : "#f8fafc",
       );
       b.box(
         0,
@@ -170,7 +170,7 @@ function model(type: string, n: number, night: boolean) {
         w,
         1.86,
         len * 0.64,
-        type === "truck" ? "#b6bfc0" : "#f2f0e8",
+        type === "truck" ? "#e5e7eb" : "#f8fafc",
       );
       b.box(0,1.52,-len*.475,w*.84,.59,.09,glass);
       b.box(0,1.64,len*.492,.035,1.55,.07,"#727976");
@@ -208,9 +208,9 @@ function model(type: string, n: number, night: boolean) {
         w * 0.22,
         0.17,
         0.08,
-        night ? "#fff7af" : "#eee6cb",
+        night ? "#fff9b0" : "#fff9e6",
       );
-      b.box(side * w * 0.35, 0.78, len * 0.49, w * 0.17, 0.16, 0.08, "#c43a2c");
+      b.box(side * w * 0.35, 0.78, len * 0.49, w * 0.17, 0.16, 0.08, "#ff3b30");
     }
   }
   const glazing = new T.Color(glass);
@@ -261,7 +261,7 @@ export function Actors({
   const frames=frameFor(worldName);
   const material = useMemo(
     () => {
-      const finish = new T.MeshStandardMaterial({vertexColors:true,roughness:.54,metalness:.12});
+      const finish = new T.MeshStandardMaterial({vertexColors:true,roughness:.36,metalness:.22});
       finish.onBeforeCompile = shader => {
         shader.vertexShader = "attribute float glazing; varying float windowPane;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nwindowPane=glazing;");
         shader.fragmentShader = "varying float windowPane;\n"+shader.fragmentShader

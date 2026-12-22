@@ -24,12 +24,21 @@ export function surroundings(geo: Geometry, batch: Batch, roads: Batch, night: b
       const q=path[step-1], length=Math.hypot(p[0]-q[0],p[1]-q[1]);
       const nx=-(p[1]-q[1])/length, ny=(p[0]-q[0])/length;
       const offset=(v: Point, n: number): Point => [v[0]+nx*n,v[1]+ny*n];
-      segment(roads,q,p,14.2,.09,-.045,"#363d42");
+      segment(roads,q,p,14.2,.09,-.045,"#333639");
+      const sub = (p0: Point, p1: Point, f: number): Point => [p0[0]+(p1[0]-p0[0])*f, p0[1]+(p1[1]-p0[1])*f];
       for(const side of [-1,1]) {
-        segment(batch,offset(q,side*8.5),offset(p,side*8.5),2.8,.18,0,"#cbbda9");
-        segment(batch,offset(q,side*3.8),offset([(q[0]+p[0])/2,(q[1]+p[1])/2],side*3.8),.13,.025,.022,"#e3dfcb");
+        segment(batch,offset(q,side*7.55),offset(p,side*7.55),.82,.10,0,"#636561");
+        segment(batch,offset(q,side*3.8),offset([(q[0]+p[0])/2,(q[1]+p[1])/2],side*3.8),.13,.025,.022,"#ecece6");
+        segment(batch,offset(q,side*6.85),offset(p,side*6.85),.11,.025,.022,"#e0e0da");
+        segment(batch,offset(q,side*0.55),offset(p,side*0.55),.11,.025,.022,"#e0e0da");
+        for(let k=0;k<8;k++) {
+          const c = k%2===0 ? "#cbcbc5" : "#232629";
+          segment(batch,offset(sub(q,p,k/8),side*7.15),offset(sub(q,p,(k+1)/8),side*7.15),.16,.16,.02,c);
+        }
       }
-      segment(batch,q,p,.22,.025,.025,"#d1b978");
+      for(let k=0;k<8;k++) {
+        segment(batch,sub(q,p,k/8),sub(q,p,(k+1)/8),.44,.22,.10,k%2===0?"#cbcbc5":"#232629");
+      }
       if(step%3===1 && t<480) lamps.push(offset(p,8));
     }
     paths.push(path);
@@ -47,7 +56,7 @@ export function surroundings(geo: Geometry, batch: Batch, roads: Batch, night: b
       const extension=11*Math.hypot(ex,ey)*Math.hypot(dx,dy)/Math.abs(det);
       for(const [ax,ay] of [[dx,dy],[ex,ey]]) {
         const scale=extension/Math.hypot(ax,ay);
-        segment(roads,[x+t*dx-ax*scale,y+t*dy-ay*scale],[x+t*dx+ax*scale,y+t*dy+ay*scale],14.2,.025,.098,"#363d42");
+        segment(roads,[x+t*dx-ax*scale,y+t*dy-ay*scale],[x+t*dx+ax*scale,y+t*dy+ay*scale],14.2,.025,.098,"#333639");
       }
     }
   }
@@ -69,23 +78,53 @@ export function surroundings(geo: Geometry, batch: Batch, roads: Batch, night: b
       else shadeTree(batch,x,-y,seed,6+random()*3);
       continue;
     }
-    const floors=1+Math.floor(random()*4), h=floors*3;
-    const wall=["#c9ad91","#b28370","#93a99a","#cdba97","#a0aeb3"][Math.floor(random()*5)];
-    batch.box(x,.04,-y,w+4,.14,d+4,"#bba995");
-    batch.box(x,h/2,-y,w,h,d,wall);
-    batch.box(x,h+.14,-y,w+.6,.35,d+.6,"#cec4af");
-    batch.part("cylinder",x+w*.25,h+1,-y,1.8,1.7,1.8,"#565d5b");
-    for(let f=0;f<floors;f++) for(const side of [-1,1])
-      batch.box(x,2+f*3,-y+side*d/2,w*.72,1.1,.13,night && f%2 ? "#debf85":"#647676");
+    const floors=1+Math.floor(random()*4), h=floors*3.1;
+    const wall=["#c7b8a3","#a67c68","#859891","#cfc4b0","#8c9ca6","#b8a995"][Math.floor(random()*6)];
+    const trim="#d8d1c4";
+    // Subtle dark concrete plot pad
+    batch.box(x,.03,-y,w+3.6,.09,d+3.6,"#6c6e6a");
+    // Plinth foundation
+    batch.box(x,.32,-y,w+.6,.64,d+.6,"#575a58");
+    // Main facade
+    batch.box(x,h/2+.3,-y,w,h,d,wall);
+    // Roof cornice ledge & recessed dark tar roof
+    batch.box(x,h+.42,-y,w+.55,.32,d+.55,trim);
+    batch.box(x,h+.60,-y,w-.7,.12,d-.7,"#4e5250");
+    // Parapet walls for crisp 3D rooftop shadow
+    for(const side of [-1,1]) {
+      batch.box(x,h+.82,-y+side*(d/2-.12),w,.44,.22,wall);
+      batch.box(x+side*(w/2-.12),h+.82,-y,.22,.44,d,wall);
+    }
+    // Rooftop staircase room + water tank
+    batch.box(x-w*.2,h+1.45,-y-d*.15,w*.32,1.65,d*.36,"#b6afa2");
+    batch.box(x-w*.2,h+2.32,-y-d*.15,w*.36,.16,d*.40,"#5b5e5c");
+    batch.part("cylinder",x+w*.24,h+1.28,-y+d*.14,1.6,1.4,1.6,"#444b4f");
+    // Windows on all 4 facades
+    const winColor = (f: number, k: number) => night && (f+k)%2===0 ? "#ffd98a" : "#3a4d5c";
+    for(let f=0;f<floors;f++) {
+      const wy = 2.0+f*3.1;
+      for(const side of [-1,1]) {
+        // Front / back windows
+        for(const k of [-1,0,1]) {
+          batch.box(x+k*w*.28,wy,-y+side*(d/2+.04),w*.19,1.15,.10,winColor(f,k));
+          batch.box(x+k*w*.28,wy-.64,-y+side*(d/2+.09),w*.22,.10,.16,trim);
+        }
+        // Left / right windows
+        for(const k of [-1,1]) {
+          batch.box(x+side*(w/2+.04),wy,-y+k*d*.24,.10,1.15,d*.26,winColor(f,k+1));
+          batch.box(x+side*(w/2+.09),wy-.64,-y+k*d*.24,.16,.10,d*.30,trim);
+        }
+      }
+    }
   }
   for(let i=0;i<34;i++) {
     const a=i*2*Math.PI/34, radius=790+random()*120;
-    batch.part("ball",Math.cos(a)*radius,-48,Math.sin(a)*radius,180+random()*210,125+random()*96,190+random()*85,"#809783",a);
+    batch.part("ball",Math.cos(a)*radius,-48,Math.sin(a)*radius,180+random()*210,125+random()*96,190+random()*85,night?"#203024":"#354f38",a);
   }
 }
 
 export function groundMaterial(night: boolean) {
-  const mat=new T.MeshStandardMaterial({color:night?"#626e59":"#80965f",roughness:1});
+  const mat=new T.MeshStandardMaterial({color:night?"#1b2e1d":"#2d522c",roughness:0.96,metalness:0});
   mat.onBeforeCompile=shader=>{
     shader.vertexShader="varying vec2 terrainXY;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nterrainXY=position.xy;");
     shader.fragmentShader=`varying vec2 terrainXY;
@@ -96,8 +135,14 @@ export function groundMaterial(night: boolean) {
                    mix(fieldHash(cell+vec2(0,1)),fieldHash(cell+vec2(1)),f.x),f.y);
       }
       `+shader.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
-      float growth=.50*fieldNoise(terrainXY*.045)+.32*fieldNoise(terrainXY*.16)+.18*fieldNoise(terrainXY*.69);
-      diffuseColor.rgb*=mix(vec3(.65,.78,.70),vec3(1.30,1.09,.85),smoothstep(.22,.78,growth));
+      float macro=.55*fieldNoise(terrainXY*.032)+.30*fieldNoise(terrainXY*.11)+.15*fieldNoise(terrainXY*.38);
+      float blade=.60*fieldNoise(terrainXY*1.35)+.40*fieldNoise(terrainXY*3.2);
+      vec3 darkTurf=vec3(.58,.68,.54);
+      vec3 richGrass=vec3(.92,1.02,.82);
+      vec3 warmPatch=vec3(1.12,1.05,.78);
+      vec3 tone=mix(darkTurf,richGrass,smoothstep(.20,.72,macro));
+      tone=mix(tone,warmPatch,smoothstep(.68,.95,macro)*.45);
+      diffuseColor.rgb*=tone*mix(.86,1.10,blade);
       `);
   };
   return mat;

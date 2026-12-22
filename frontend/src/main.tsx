@@ -62,7 +62,7 @@ const clock = (n: number) =>
   String(n % 60).padStart(2, "0");
 function App() {
   const { geo, dual, live, error, connectionError } = useSim(),
-    [viewMode, setViewMode] = useState("Split Compare"),
+    [viewMode, setViewMode] = useState("Dynamic Focus"),
     [night, setNight] = useState(false),
     [flat, setFlat] = useState(false),
     [drawer, setDrawer] = useState(false),
