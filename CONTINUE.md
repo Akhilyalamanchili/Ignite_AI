@@ -67,3 +67,7 @@ The existing benchmark is short, uses three seeds per configuration and contains
 ## Live playback follow-up
 
 A subsequent playback problem was traced to an old development backend that had been running for over three hours and had reached a nearly stationary saturated traffic state. The development launcher now reloads the backend on Python source changes. The live server was restarted, the selected MAPPO controller was loaded through the website's WebSocket endpoint, and moving vehicle positions were observed across consecutive ticks at localhost:5173.
+
+## Green-allocation follow-up
+
+In the live Normal scenario, an overloaded J2 had feasible phases capable of serving much larger queues than the initially selected starvation-priority phase. The MAPPO runtime now uses a demand-gated congestion-clearing override (QUEUE_CLEAR) to provide productive green intervals, with pressure-aware overdue service and all original safety interlocks. This is a runtime policy change; model weights are unchanged. In two paired 900-second Normal runs mean queue dropped from 175 to 124, mean wait from 117.86s to 103.22s, and completed trips rose from 406.5 to 438.5. Extreme and surge regression runs on seeds 401/402 reproduced the prior model's metrics. The new controller is active on the development website, with playback at 1× speed. See docs/PERFORMANCE.md for details.

@@ -1,4 +1,5 @@
 """Connect the graph policy to the same safety controller used in evaluation."""
+from math import exp
 from backend.sim.controllers.capacity import CapacityController
 from .observations import ObservationBuilder
 from .networks import tensor_observation
@@ -17,10 +18,71 @@ class MAPPOController(CapacityController):
         self.available=True
         self.policy_event=None
         self.cfg=None
+        self.external_approaches=len({
+            lane["edgeId"] for lane in geometry["lanes"]
+            if lane["junction"] in geometry["junctions"]
+            and lane["edgeId"] not in geometry["corridors"]
+        })
+        self.arrival_rate=0.
+        self.last_requested=0
+        self.last_observation_tick=0
+        self.queue_clear_available=True
 
     def prepare_policy(self,tick,state,cfg):
         self.policy_event=None
         self.cfg=cfg
+        requested=state["stats"]["totalRequested"]
+        elapsed=tick-self.last_observation_tick
+        if elapsed>0:
+            observed=(requested-self.last_requested)/elapsed
+            alpha=1-exp(-elapsed/30)
+            self.arrival_rate+=(observed-self.arrival_rate)*alpha
+        self.last_requested=requested
+        self.last_observation_tick=tick
+        # A discharge override is useful while the network has spare storage.
+        # In sustained overload, retain the original learned capacity-aware
+        # policy instead of aggressively shifting queues to neighboring roads.
+        mean_rate=requested/max(1,tick)
+        self.queue_clear_available=(tick>=30
+                                    and state["stats"]["networkOccupancy"]<12
+                                    and max(self.arrival_rate,mean_rate)*60<=5*self.external_approaches)
+
+    def options(self,tls,tick,cfg):
+        options,reason=super().options(tls,tick,cfg)
+        if not self.queue_clear_available or not options or reason=="EMERGENCY":
+            return options,reason
+
+        scores=self.scores[tls]
+        starvation_limit=cfg["antiStarvationWait"]
+        if reason=="ANTI_STARVATION":
+            # Serve overdue traffic through the productive compatible phase.
+            # When service debt reaches twice the configured threshold,
+            # prioritize the oldest feasible movement.
+            eligible=self.legal_options(tls,tick,cfg)
+            overdue=[i for i in eligible if scores[i]["oldestService"] is not None
+                     and tick-scores[i]["oldestService"]>=starvation_limit]
+            urgent=[i for i in overdue if tick-scores[i]["oldestService"]>=2*starvation_limit]
+            if urgent:
+                oldest=min(scores[i]["oldestService"] for i in urgent)
+                options=[max((i for i in urgent if scores[i]["oldestService"]==oldest),
+                             key=lambda i:scores[i]["D"])]
+            elif overdue:
+                options=[max(overdue,key=lambda i:scores[i]["D"]+.02*(tick-scores[i]["oldestService"]))]
+            return options,reason
+
+        # Large serviceable queues need a sustained, productive green.
+        # Pressure incorporates the receiving-lane mask and downstream queue.
+        if reason is None and max(scores[i]["queue"] for i in options)>=12:
+            best=max(options,key=lambda i:scores[i]["D"])
+            f=self.fsm[tls]
+            current=f["current"]
+            if (f["stage"]=="GREEN" and current in options
+                    and f["active"]==scores[current]["effective"]
+                    and scores[current]["queue"]>=4
+                    and scores[current]["D"]>=.65*scores[best]["D"]):
+                best=current
+            return [best],"QUEUE_CLEAR"
+        return options,reason
 
     def select(self,tls,options,forced,state,tick):
         if forced or len(options)<=1 or not self.enabled:

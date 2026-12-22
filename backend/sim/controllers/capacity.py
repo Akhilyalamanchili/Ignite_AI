@@ -109,7 +109,7 @@ class CapacityController(InterlockedController):
             result.append(dict(D=value,terms=[min(1,queue/25),min(1,density),min(1,wait/120),0,spill],wait=wait,queue=queue,approaches=sorted({l["fromLane"].rsplit("_",1)[0] for l in links}),outgoing=sorted({l["toLane"].rsplit("_",1)[0] for l in links}),spillback=spill,safe=safe,effective=effective,demand=bool(demand),oldestService=oldest,emergency=max((d["emergency"] for d in demand),default=0)))
         return result
 
-    def options(self,tls,tick,cfg):
+    def legal_options(self,tls,tick,cfg):
         f=self.fsm[tls]
         scores=self.scores[tls]
         safe=[i for i,s in enumerate(scores) if s["safe"] and s["demand"]]
@@ -125,6 +125,12 @@ class CapacityController(InterlockedController):
         safe=list(distinct.values())
         if f["stage"]=="GREEN" and tick-f["start"]>=cfg["maxGreen"]:
             safe=[i for i in safe if i!=f["current"]]
+        return safe
+
+    def options(self,tls,tick,cfg):
+        f=self.fsm[tls]
+        scores=self.scores[tls]
+        safe=self.legal_options(tls,tick,cfg)
         emergency=[i for i in safe if scores[i]["emergency"]>0]
         overdue=[i for i in safe if scores[i]["oldestService"] is not None and tick-scores[i]["oldestService"]>=cfg["antiStarvationWait"]]
         if f["stage"]=="GREEN" and f["current"] in safe and scores[f["current"]]["wait"]>=cfg["antiStarvationWait"]:

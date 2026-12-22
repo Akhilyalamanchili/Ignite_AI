@@ -99,3 +99,19 @@ Positive improvement means lower waits/occupancy or increased throughput. Interv
 - [Final checkpoint validation](../experiments/selection_service.json)
 - [Previous expanded benchmark](../experiments/evaluation_final/summary.json)
 - [Reward weighting validation](../experiments/reward_selection.json)
+
+## Live green-allocation follow-up (23 December 2026)
+
+After inspecting the live Normal-demand run, J2 had large connector queues while the starvation selector sometimes prioritized a phase with low discharge pressure despite multiple feasible high-pressure phases. The MAPPO controller now prioritizes productive green time for serviceable queues of at least 12 PCU, retains a productive active green when its pressure remains at least 65% of the best candidate, and uses pressure to choose among overdue movements. Movements overdue by twice the configured starvation threshold receive oldest-service priority. Emergency and pedestrian timing and the receiving-lane masks remain in force. The override is enabled after 30 seconds of demand observation, while occupancy is below 12% and the larger of the 30-second arrival EMA and cumulative arrival rate is at most 5 vehicles/min per external approach. The original learned capacity-aware decisions apply otherwise.
+
+Two paired runs of the exact interactive Normal preset, 900 simulated seconds per run:
+
+| Seed | Original wait (s) | Revised wait (s) | Original completed | Revised completed | Original final queue | Revised final queue | Original final occupancy (%) | Revised final occupancy (%) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 42 | 124.35 | 105.92 | 397 | 431 | 175 | 109 | 11.66 | 9.16 |
+| 43 | 111.36 | 100.52 | 416 | 446 | 175 | 139 | 11.44 | 8.82 |
+| Mean | 117.86 | 103.22 | 406.5 | 438.5 | 175 | 124 | 11.55 | 8.99 |
+
+Average wait decreased by 12.4%, final queue by 29.1%, and completed trips increased by 7.9% over these two runs. Separate 450-second extreme and surge runs using seeds 401 and 402 produced identical waiting, completed-trip, queue and occupancy results to the pre-change learned policy. SUMO reported lane-following collision warnings in the normal seed 42 experiment; the four graph controller tests passed, including conflict-free protected signals, blocked receiving lanes, emergency handling and congestion clearing.
+
+This is a controller/supervisory policy refinement using the same trained checkpoint. The earlier extensive benchmarks above refer to the earlier controller configuration.

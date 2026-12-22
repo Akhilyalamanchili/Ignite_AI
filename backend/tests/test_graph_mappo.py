@@ -1,12 +1,14 @@
 """Regression tests for protected actions, accounting and learned-policy inputs."""
 import unittest
+import json
 import numpy as np
 import torch
 from backend.rl.networks import GraphMAPPO,tensor_observation
 from backend.rl.controller import MAPPOController
 from backend.rl.environment import TrafficEnv
 from backend.sim.controllers.capacity import CapacityController
-from backend.sim.config import EMERGENCY
+from backend.sim.config import EMERGENCY, NET
+from backend.sim.controllers.adaptive import DEFAULTS
 from backend.sim.dual_engine import DualRunner
 
 class GraphControl(unittest.TestCase):
@@ -51,6 +53,30 @@ class GraphControl(unittest.TestCase):
                 self.assertGreater(observed,0)
             finally:
                 env.close()
+
+    def test_congested_green_prefers_serviceable_queue(self):
+        geometry=json.loads((NET/"network_geometry.json").read_text())
+        ctrl=MAPPOController(geometry,GraphMAPPO(prior=2.))
+        tls="J2"
+        phases=ctrl.plans[tls]
+        f=ctrl.fsm[tls]
+        f.update(stage="GREEN",current=0,start=0,active=phases[0])
+        scores=[dict(safe=i<2,demand=i<2,effective=p,queue=0,D=0,
+                     wait=0,oldestService=None,emergency=0)
+                for i,p in enumerate(phases)]
+        scores[0].update(queue=3,D=2)
+        scores[1].update(queue=30,D=28)
+        ctrl.scores[tls]=scores
+        self.assertEqual(ctrl.options(tls,25,DEFAULTS),([1],"QUEUE_CLEAR"))
+
+        scores[0].update(queue=20,D=24)
+        self.assertEqual(ctrl.options(tls,25,DEFAULTS),([0],"QUEUE_CLEAR"))
+
+        scores[1]["emergency"]=1
+        self.assertEqual(ctrl.options(tls,25,DEFAULTS),([1],"EMERGENCY"))
+        scores[1]["emergency"]=0
+        scores[1]["safe"]=False
+        self.assertEqual(ctrl.options(tls,25,DEFAULTS),([0],"QUEUE_CLEAR"))
 
     def test_closed_receiving_lanes_are_red(self):
         env=TrafficEnv(CapacityController,level="extreme",duration=120)
