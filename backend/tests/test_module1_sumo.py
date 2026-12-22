@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from backend.sumo_net.build_network import build
-from backend.sim.config import NET, PCU
+from backend.sim.config import NET, MIX
 from backend.sim.engine import World
 
 class EnvironmentTest(unittest.TestCase):
@@ -89,7 +89,7 @@ class EnvironmentTest(unittest.TestCase):
                     if sig["pedWalkActive"]:
                         walk.add(id)
                         self.assertTrue(all(sig["stateStr"][i]=="r" for i in range(len(sig["stateStr"])) if i not in geo["junctions"][id]["crossings"]))
-            self.assertEqual(classes,set(PCU))
+            self.assertEqual(classes,{name for name,weight in MIX.items() if weight>0})
             self.assertEqual(walk,set(geo["junctions"]))
             self.assertTrue(crossed)
             self.assertGreater(snap["stats"]["totalArrived"],0)

@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
+<types>
+  <type id="urban" numLanes="2" width="3.2" speed="13.9" sidewalkWidth="2.8" disallow="pedestrian" />
+</types>

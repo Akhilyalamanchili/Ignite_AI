@@ -37,7 +37,7 @@ def health():
     connected=w.is_alive() and w.latest is not None
     snap=w.latest or {}
     return dict(version=w.version,connected=connected,mode="dual",fixedConnected=connected,dynamicConnected=connected,
-                drlAvailable=snap.get("drlAvailable",False),dataSource=snap.get("dataSource"),
+                drlAvailable=snap.get("drlAvailable",False),mappoAvailable=snap.get("mappoAvailable",False),dataSource=snap.get("dataSource"),
                 networkReady=(NET/"network_geometry.json").exists(),error=w.error)
 
 @app.get("/api/history")

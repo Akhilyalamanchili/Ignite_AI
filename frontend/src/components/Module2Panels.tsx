@@ -61,6 +61,8 @@ export function Algorithm({ dual, tls }: { dual: DualSnapshot; tls: string }) {
   const scores = dual.scores[tls] ?? [];
   const currentDemand = scores[(signal?.phaseIndex ?? 1) - 1]?.D ?? 0;
   const threshold = currentDemand + config.switchMargin;
+  const capacityMode = dual.activeController === "mappo" || dual.activeController === "pressure";
+  const pressureScale = Math.max(1, ...scores.map(score => Math.abs(score.D)));
 
   function slider([key, label, min, max, step]: Slider) {
     return (
@@ -81,14 +83,14 @@ export function Algorithm({ dual, tls }: { dual: DualSnapshot; tls: string }) {
 
   return (
     <>
-      <h4>Phase demand · {tls}</h4>
+      <h4>{capacityMode ? "Capacity-aware phase pressure" : "Phase demand"} · {tls}</h4>
       {signal && <p>P{signal.phaseIndex} · {signal.phase} · {signal.elapsed}s elapsed</p>}
-      <div className="scoreLegend">Queue · Density · Wait · Platoon · Spillback (−)</div>
+      <div className="scoreLegend">{capacityMode ? "Pressure score · receiving capacity mask" : "Queue · Density · Wait · Platoon · Spillback (−)"}</div>
       {scores.map((score, i) => (
         <div className="scoreRow" key={i}>
           <b>P{i + 1} {signal?.phaseIndex === i + 1 && signal.phase === "GREEN" ? "●" : ""}</b>
           <div className="scoreTrack">
-            {demandTerms.map(([key, label, color], k) => {
+            {capacityMode ? <i title={score.safe === false ? "No receiving space" : "Capacity-adjusted pressure"} style={{ width: Math.abs(score.D) / pressureScale * 100 + "%", background: score.safe === false ? "#777" : score.D >= 0 ? "#387c74" : "#d95f4b" }} /> : demandTerms.map(([key, label, color], k) => {
               const value = score.terms[k] ?? 0;
               return (
                 <i
@@ -98,10 +100,10 @@ export function Algorithm({ dual, tls }: { dual: DualSnapshot; tls: string }) {
                 />
               );
             })}
-            <mark
+            {!capacityMode && <mark
               title={"Switch threshold " + threshold.toFixed(2)}
               style={{ left: Math.min(100, Math.max(0, threshold * 100)) + "%" }}
-            />
+            />}
           </div>
           <strong>{score.D.toFixed(2)}</strong>
         </div>
@@ -113,14 +115,27 @@ export function Algorithm({ dual, tls }: { dual: DualSnapshot; tls: string }) {
         onChange={(e) => command("SET_ACTIVE_CONTROLLER", e.target.value)}
       >
         <option value="dynamic">Dynamic adaptive</option>
+        <option value="pressure">Capacity-aware max pressure</option>
+        <option value="mappo" disabled={!dual.mappoAvailable}>
+          {dual.mappoAvailable ? "Graph MAPPO · trained" : "Graph MAPPO · no checkpoint"}
+        </option>
         <option value="drl" disabled={!dual.drlAvailable}>
           {dual.drlAvailable ? "PyTorch DRL" : "PyTorch DRL · no checkpoint"}
         </option>
       </select>
+      <small>Changing to a different phase inventory starts a new paired run.</small>
+      {dual.aiDecisions && Object.entries(dual.aiDecisions).map(([junction, decision]) => (
+        <p key={junction}>
+          <b>{junction}</b> · {decision.reason.replaceAll("_", " ")}
+          {decision.selectedPhase ? ` · P${decision.selectedPhase}` : ""}
+          {decision.downstreamBlocked ? " · Receiving capacity unavailable" : ` · ${decision.safePhases.length} feasible phases`}
+        </p>
+      ))}
+      <p>Road occupancy {dual.dynamic.stats.networkOccupancy?.toFixed(1) ?? "0"}% · Emergency wait {dual.dynamic.stats.avgEmergencyWaitSec?.toFixed(1) ?? "0"}s</p>
       {coreControls.map(slider)}
       <details>
         <summary>Advanced</summary>
-        {advancedControls.map(slider)}
+        {advancedControls.filter(([key]) => !capacityMode || key === "amberDuration" || key === "allRedDuration").map(slider)}
         <h4>Vehicle mix <small>relative weights</small></h4>
         {Object.entries(mix).map(([id, value]) => (
           <label key={id} className="slider">
