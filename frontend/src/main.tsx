@@ -1,6 +1,6 @@
 import { Compare } from "./components/Compare";
 import { MentorDemo } from "./components/MentorDemo";
-import { Component, useEffect, useRef, useState, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Presentation,
@@ -80,18 +80,22 @@ function App() {
     [walk, showWalk] = useState(false),
     [expanded, expand] = useState(false),
     [note, setNote] = useState("");
+  const noteTimer = useRef<number | undefined>(undefined);
+  const notify = useCallback((message: string) => {
+    window.clearTimeout(noteTimer.current);
+    setNote(message);
+    noteTimer.current = window.setTimeout(() => setNote(""), 3000);
+  }, []);
   const worldName=viewMode==="Fixed Focus"?"fixed":"dynamic";
   const s=dual?.[worldName];
   const comparing=viewMode.includes("Compare");
   const [mentor,setMentor]=useState(false);
   const view = useRef<HTMLDivElement>(null);
   useEffect(connect, []);
+  useEffect(() => () => window.clearTimeout(noteTimer.current), []);
   useEffect(() => {
-    if (note) {
-      const t = setTimeout(() => setNote(""), 2400);
-      return () => clearTimeout(t);
-    }
-  }, [note]);
+    if (error) notify(error);
+  }, [error, notify]);
   useEffect(() => {
     const fn = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -360,9 +364,9 @@ function App() {
                 <span>{connectionError || "Connecting to SUMO…"}</span>
               </div>
             )}
-            {(note || error) && (
-              <div className="notice" role="status">
-                {error || note}
+            {note && (
+              <div className="notice" role="status" style={{ pointerEvents: "none", zIndex: 10 }}>
+                {note}
               </div>
             )}
             <div className="viewportBottom">
@@ -478,20 +482,33 @@ function App() {
             <div className="toolRow">
               <button
                 className={mode === "Inspect" ? "toolOn" : ""}
-                onClick={() => setMode("Inspect")}
+                aria-pressed={mode === "Inspect"}
+                onClick={() => {
+                  showWalk(false);
+                  setMode("Inspect");
+                  if (mode === "Block") notify("Click a lane or vehicle to inspect it.");
+                }}
               >
                 <MousePointer2 />
                 Inspect
               </button>
               <button
                 className={mode === "Block" ? "toolOn" : ""}
-                onClick={() => setMode("Block")}
+                aria-pressed={mode === "Block"}
+                disabled={!live}
+                onClick={() => {
+                  showWalk(false);
+                  setLane("");
+                  inspect("");
+                  setMode("Block");
+                  notify("Click any highlighted lane to toggle a barricade.");
+                }}
               >
                 <Construction />
                 Block lane
               </button>
               <div className="popwrap">
-                <button disabled={!live} onClick={() => showWalk(!walk)}>
+                <button disabled={!live} aria-expanded={walk} onClick={() => showWalk(!walk)}>
                   <Footprints />
                   Request walk
                 </button>
@@ -504,9 +521,13 @@ function App() {
                           const c = geo?.crossings.find((c) =>
                             c.id.startsWith(":" + j + "_"),
                           );
-                          if (c) command("REQUEST_PED_WALK", c.id);
                           showWalk(false);
-                          setNote("Walk requested at " + j);
+                          if (!c || !live) {
+                            notify("Walk request unavailable at " + j);
+                            return;
+                          }
+                          command("REQUEST_PED_WALK", c.id);
+                          notify("Walk requested at " + j);
                         }}
                       >
                         {j} crossing
@@ -517,8 +538,12 @@ function App() {
               </div>
               <button
                 title="Clear all lane blocks"
-                disabled={!Object.keys(s?.blocks || {}).length}
-                onClick={() => command("CLEAR_ALL_BLOCKS")}
+                disabled={!live || !Object.keys(s?.blocks || {}).length}
+                onClick={() => {
+                  showWalk(false);
+                  command("CLEAR_ALL_BLOCKS");
+                  notify("Clearing all lane blocks…");
+                }}
               >
                 <Eraser />
                 Clear blocks

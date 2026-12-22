@@ -100,11 +100,15 @@ function DriverCamera({ s, selected }: { s?: Snapshot; selected: string }) {
 function RoadPick({
   l,
   hover,
+  blocking,
+  blocked,
   setHover,
   click,
 }: {
   l: Lane;
   hover: boolean;
+  blocking: boolean;
+  blocked: boolean;
   setHover: (v: string) => void;
   click: (id: string) => void;
 }) {
@@ -126,8 +130,9 @@ function RoadPick({
       <planeGeometry args={[l.width, l.length]} />
       <meshBasicMaterial
         transparent
-        opacity={hover ? 0.32 : 0}
-        color="#54cfc0"
+        opacity={blocking ? (hover ? 0.48 : 0.12) : (hover ? 0.32 : 0)}
+        color={blocking ? (blocked ? "#ef4444" : "#f59e0b") : "#54cfc0"}
+        toneMapped={false}
         depthWrite={false}
       />
     </mesh>
@@ -332,7 +337,30 @@ function Barricade({ x, y, angle }: { x: number; y: number; angle: number }) {
 export function World(p: ViewProps & { portal: React.RefObject<HTMLDivElement>; passiveCamera?:boolean; surface?:HTMLElement; sharedHover?:string; onHover?:(id:string)=>void }) {
   const { geo, s, night } = p,
     [localHover, setLocalHover] = useState("");
-  const hover=p.sharedHover??localHover, setHover=p.onHover??setLocalHover;
+  const blocking = p.mode === "Block";
+  const hover = p.sharedHover ?? localHover;
+  const [overActor, setOverActor] = useState(false);
+  const canvas = useThree((state) => state.gl.domElement);
+  const pickableLanes = useMemo(
+    () => blocking ? geo.lanes.filter((l) => l.junction in geo.junctions) : geo.lanes,
+    [geo, blocking],
+  );
+  function setHover(id: string) {
+    setLocalHover(id);
+    p.onHover?.(id);
+  }
+  // Only the pane under the pointer owns the cursor in split view.
+  const pointing = (!blocking && overActor) || pickableLanes.some((l) => l.id === localHover);
+  useEffect(() => {
+    if (!pointing) return;
+    const bodyCursor = document.body.style.cursor;
+    const canvasCursor = canvas.style.cursor;
+    document.body.style.cursor = canvas.style.cursor = "pointer";
+    return () => {
+      document.body.style.cursor = bodyCursor;
+      canvas.style.cursor = canvasCursor;
+    };
+  }, [pointing, canvas]);
   const ground = useMemo(() => groundMaterial(night), [night]);
   useEffect(() => () => ground.dispose(), [ground]);
   const city = useMemo(() => district(geo, night), [geo, night]);
@@ -348,7 +376,7 @@ export function World(p: ViewProps & { portal: React.RefObject<HTMLDivElement>; 
     },
     [city],
   );
-  const lane = geo.lanes.find((l) => l.id === hover),
+  const lane = pickableLanes.find((l) => l.id === hover),
     metric = s?.lanes[hover];
   return (
     <>
@@ -386,11 +414,13 @@ export function World(p: ViewProps & { portal: React.RefObject<HTMLDivElement>; 
       </mesh>
       <primitive object={city} />
       <Fixtures geo={geo} s={s} night={night} />
-      {geo.lanes.map((l) => (
+      {pickableLanes.map((l) => (
         <RoadPick
           key={l.id}
           l={l}
           hover={hover === l.id}
+          blocking={blocking}
+          blocked={Boolean(s?.blocks[l.id])}
           setHover={setHover}
           click={p.laneClick}
         />
@@ -404,7 +434,7 @@ export function World(p: ViewProps & { portal: React.RefObject<HTMLDivElement>; 
           <div className="laneTip">
             {lane.id} · {metric.rawQueue} queued ({metric.pcuQueue} PCU) ·{" "}
             {metric.occupancy}% occupied
-            {p.mode === "Block" ? " · Click to block" : ""}
+            {blocking && (s?.blocks[lane.id] ? " · Click to unblock" : " · Click to block")}
           </div>
         </Html>
       )}
@@ -449,17 +479,27 @@ export function World(p: ViewProps & { portal: React.RefObject<HTMLDivElement>; 
             );
           })}
       {s && (
-        <Actors
-          s={s} worldName={p.worldName}
-          night={night}
-          selected={p.selected}
-          inspect={(id) => {
-            if (p.mode === "Block") {
-              const v = s.vehicles.find((v) => v.id === id);
-              if (v && s.lanes[v.laneId]) p.laneClick(v.laneId);
-            } else p.inspect(id);
+        <group
+          onPointerOver={(e) => {
+            if (!blocking && e.object instanceof T.InstancedMesh && e.object.castShadow) {
+              setOverActor(true);
+            }
           }}
-        />
+          onPointerOut={() => setOverActor(false)}
+        >
+          <Actors
+            s={s} worldName={p.worldName}
+            night={night}
+            selected={p.selected}
+            inspect={(id) => {
+              if (!blocking) return p.inspect(id);
+              const vehicle = s.vehicles.find((v) => v.id === id);
+              if (vehicle && pickableLanes.some((l) => l.id === vehicle.laneId)) {
+                p.laneClick(vehicle.laneId);
+              }
+            }}
+          />
+        </group>
       )}
       {Object.entries(s?.blocks || {}).map(([id, v]) => (
         <Barricade key={id} {...v} />
