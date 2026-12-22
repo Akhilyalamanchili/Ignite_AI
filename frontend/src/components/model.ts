@@ -1,6 +1,6 @@
 import { approachMarkings, asphaltFinish } from "./roads";
 import { garden, shadeTree } from "./landscape";
-import { surroundings } from "./surroundings";
+import { addStreetlights, lampPlacement, surroundings } from "./surroundings";
 // All procedural geometry is batched by primitive. Heading zero faces local -Z.
 import * as T from "three";
 import type { Geometry, Point, Lane } from "../types/sim";
@@ -136,18 +136,24 @@ export function along(l: Lane, t: number, offset = 0): Point {
     [dx, dy] = l.tangent;
   return [x + (u - x) * t - dy * offset, y + (v - y) * t + dx * offset];
 }
+function finishRoad(material: T.MeshStandardMaterial, night: boolean) {
+  asphaltFinish(material);
+  // Keep shaded asphalt distinct from the surrounding terrain between lamps.
+  if (night) material.emissive.set("#101621");
+}
 function polygon(
   group: T.Group,
   points: Point[],
   height: number,
   color: string,
+  night = false,
 ) {
   const s = new T.Shape(points.map(([x, y]) => new T.Vector2(x, y)));
   const mesh = new T.Mesh(
     new T.ShapeGeometry(s),
     new T.MeshStandardMaterial({ color, side: T.DoubleSide }),
   );
-  if (color === asphalt) asphaltFinish(mesh.material);
+  if (color === asphalt) finishRoad(mesh.material, night);
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.y = height;
   mesh.receiveShadow = true;
@@ -161,7 +167,7 @@ export function district(g: Geometry, night: boolean) {
   const group = new T.Group(),
     b = new Batch(),
     roads = new Batch();
-  surroundings(g, b, roads, night);
+  const lamps = surroundings(g, b, roads, night);
   for (const l of g.lanes) {
     segment(
       roads,
@@ -266,7 +272,7 @@ export function district(g: Geometry, night: boolean) {
     b.part("cylinder", x, 0.11, -y, 0.68, 0.08, 0.68, "#c2c3bc");
   }
   for (const j of Object.values(g.junctions))
-    polygon(group, j.polygon, 0.003, asphalt);
+    polygon(group, j.polygon, 0.003, asphalt, night);
   // Keep exact SUMO walking-area polygons so every junction corner joins flush
   // with both sidewalks, kerbs, and pedestrian crossing tactile strips.
   for (const a of g.walkingAreas) polygon(group, a.shape, 0.095, "#636561");
@@ -438,14 +444,18 @@ export function district(g: Geometry, night: boolean) {
       [dx, dy] = l.tangent;
     b.part("cylinder", p[0], 2.8, -p[1], 0.2, 5.5, 0.2, "#697474");
     segment(b, p, [p[0] + dy * 5, p[1] - dx * 5], 0.15, 0.15, 5.45, "#9da4a1");
-    const lp = along(l, 0.47, 0.65);
-    b.part("cylinder", lp[0], 2.8, -lp[1], 0.13, 5.6, 0.13, "#91958a");
-    b.box(lp[0], 5.65, -lp[1], 1.4, 0.16, 0.55, night ? "#ffcc72" : "#f3e7c7");
+    // Space fixtures evenly, leaving half a spacing clear at either end.
+    const count = Math.max(1, Math.round(l.length / 30));
+    for (let i = 0; i < count; i++) {
+      const base = along(l, (i + .5) / count, -l.width / 2 + 1);
+      lamps.push(lampPlacement(base, dy, -dx));
+    }
   }
+  addStreetlights(group, lamps, night);
   const roadSurface = roads.make();
   roadSurface.traverse((mesh) => {
     if (!(mesh instanceof T.InstancedMesh)) return;
-    asphaltFinish(mesh.material);
+    finishRoad(mesh.material, night);
   });
   group.add(roadSurface, b.make());
   return group;
