@@ -61,7 +61,7 @@ const clock = (n: number) =>
   ":" +
   String(n % 60).padStart(2, "0");
 function App() {
-  const { geo, dual, live, error } = useSim(),
+  const { geo, dual, live, error, connectionError } = useSim(),
     [viewMode, setViewMode] = useState("Split Compare"),
     [night, setNight] = useState(false),
     [flat, setFlat] = useState(false),
@@ -350,9 +350,9 @@ function App() {
               </div>
             </div>
             {!live && (
-              <div className="connectionBar">
-                <Radio size={15} /> Connecting to SUMO{" "}
-                <code>.venv/bin/python -m backend.app</code>
+              <div className="connectionBar" role="status">
+                <Radio size={15} />
+                <span>{connectionError || "Connecting to SUMO…"}</span>
               </div>
             )}
             {(note || error) && (

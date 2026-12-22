@@ -13,6 +13,20 @@ class EnvironmentTest(unittest.TestCase):
     def setUpClass(cls):
         build()
 
+    def test_invalid_numeric_controls_preserve_world(self):
+        world=World()
+        try:
+            world.step()
+            before=world.snapshot()
+            for op,value in (("RESET",2.7),("RESET",False),("SET_SPEED",True),
+                             ("SET_VOLUMES",{"W-J1":True}),("SET_MIX",{"car":True})):
+                with self.subTest(command=op,value=value):
+                    with self.assertRaises(ValueError):
+                        world.command(dict(type=op,value=value))
+                    self.assertEqual(world.snapshot(),before)
+        finally:
+            world.close()
+
     def test_labels_reset_and_reproducibility(self):
         first=World(label="test_fixed",seed=19)
         try:

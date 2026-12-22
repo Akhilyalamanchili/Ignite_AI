@@ -100,6 +100,8 @@ async def sim(ws:WebSocket):
                         await ws.send_json(dict(w.latest,commandError=errors[0]["reason"]))
                         continue
                     msg["value"]=schedule
+                while w.commands.full():
+                    await asyncio.sleep(.03)
                 w.commands.put_nowait({"type":msg["type"],"value":msg.get("value")})
     tasks=[asyncio.create_task(fn()) for fn in (send,receive)]
     try:

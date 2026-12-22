@@ -19,7 +19,7 @@ cd ..
 
 Open **http://127.0.0.1:8000**. The server starts headless SUMO automatically and serves the built frontend. Ctrl+C shuts down its owner thread and SUMO process. Use `--gui fixed`, `--gui dynamic`, or `--gui both` for native SUMO windows. On Windows use the virtual environment's Scripts directory. The Eclipse SUMO wheel provides netconvert and the runtime binaries on supported platforms. The generator also checks SUMO_HOME/bin and PATH.
 
-For frontend development, leave the backend running and run `npm run dev` in `frontend/`. Vite proxies HTTP and WebSocket traffic to port 8000. The viewer can display the compiled static network while reconnecting.
+For development, after installing the Python and frontend dependencies above, run `npm run dev` from the repository root or `frontend/`. This starts the backend with SUMO and the Vite frontend together. Open the local URL Vite prints (usually http://localhost:5173). Press Ctrl+C to stop both servers. Vite proxies HTTP and WebSocket traffic to port 8000. The viewer can display the compiled static network while reconnecting and reports errors from `/api/health`. If the backend is already running separately, use `npm run dev:frontend` from `frontend/`.
 
 ## Simulation
 

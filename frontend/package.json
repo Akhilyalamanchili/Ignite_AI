@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "node ../scripts/dev.mjs",
+    "dev:frontend": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {

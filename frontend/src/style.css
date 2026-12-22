@@ -652,6 +652,14 @@ h1 {
 .notice {
   top: 100px;
 }
+.connectionBar {
+  max-width: 90%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.connectionBar svg {
+  flex-shrink: 0;
+}
 .drawer {
   position: absolute;
   top: 8px;
