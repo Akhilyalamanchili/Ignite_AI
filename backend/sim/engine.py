@@ -6,8 +6,9 @@ import secrets
 import threading
 import time
 import traceback
+from pathlib import Path
 import traci
-from .config import NET, TIMING, binary
+from .config import NET, TIMING, binary, EMERGENCY
 from .spawner import Spawner
 from .state_extractor import Extractor
 from .controllers.fixed import FixedController
@@ -16,14 +17,15 @@ START_LOCK=threading.Lock()
 
 class World:
     """A world and its connection belong exclusively to the owning worker."""
-    def __init__(self,label="sim_main",seed=42,gui=False,controller=FixedController):
+    def __init__(self,label="sim_main",seed=42,gui=False,controller=FixedController, net_dir=NET):
         self.label,self.seed,self.gui,self.controller_type=label,seed,gui,controller
-        self.geometry=json.loads((NET/"network_geometry.json").read_text())
+        self.net_dir=Path(net_dir)
+        self.geometry=json.loads((self.net_dir/"network_geometry.json").read_text())
         self.conn=None
         self.open()
 
     def open(self):
-        args=[binary("sumo-gui" if self.gui else "sumo"),"-n",str(NET/"network.net.xml"),"-r",str(NET/"types.rou.xml"),"--seed",str(self.seed),"--step-length","1.0","--lateral-resolution","0.8","--collision.action","warn","--no-step-log","true","--time-to-teleport","-1"]
+        args=[binary("sumo-gui" if self.gui else "sumo"),"-n",str(self.net_dir/"network.net.xml"),"-r",str(self.net_dir/"types.rou.xml"),"--seed",str(self.seed),"--step-length","1.0","--lateral-resolution","0.8","--collision.action","warn","--no-step-log","true","--time-to-teleport","-1"]
         if self.gui:
             args+=["--start"]
         with START_LOCK:
@@ -37,6 +39,9 @@ class World:
             self.extractor=Extractor(self.geometry)
             self.controller=self.controller_type(self.geometry)
             self.blocks={}
+            self.pending={}
+            self.accepted=set()
+            self.requests={}
             self.original_permissions={}
             self.config=TIMING.copy()
             self.tick,self.playing,self.speed=0,True,1
@@ -59,15 +64,46 @@ class World:
             self.conn.trafficlight.setRedYellowGreenState(id,state)
         self.state["signals"]=copy.deepcopy(self.controller.status) if hasattr(self.controller,"status") else {id:dict(stateStr=self.conn.trafficlight.getRedYellowGreenState(id),phase="External",elapsed=0,remaining=0,pedWalkActive=any(self.conn.trafficlight.getRedYellowGreenState(id)[i] in "Gg" for i in j["crossings"])) for id,j in self.geometry["junctions"].items()}
 
-    def step(self):
-        self.spawn.step(self.blocks)
+    def advance(self,batch,walk=None):
+        """Advance one physics tick using externally generated demand."""
+        tick=self.tick+1
+        if walk:
+            self.spawn.walk(walk)
+            self.requests.setdefault(walk.split("_")[0][1:],self.tick)
+        self.pending.update((event.veh_id,event) for event in batch)
+        for vid,event in self.pending.items():
+            if vid in self.accepted:
+                continue
+            if self.blocks and any(all(a in self.blocks or b in self.blocks for a,b in choices)
+                                   for choices in self.spawn.route_lanes[event.route_id]):
+                continue
+            self.conn.vehicle.add(vid,event.route_id,event.vType,departLane=event.departLane,departSpeed="max")
+            self.accepted.add(vid)
         self.conn.simulationStep()
-        self.tick+=1
+        self.tick=tick
+        departed=set(self.conn.simulation.getDepartedIDList())
+        waits={vid:tick-event.spawn_tick+int(vid not in departed) for vid,event in self.pending.items()}
         previous=self.state["signals"]
-        self.state=self.extractor.read(self.conn,self.blocks,self.tick)
+        self.state=self.extractor.read(self.conn,self.blocks,tick,waits)
         self.state["signals"]=previous
+        for vid in departed:
+            self.pending.pop(vid,None)
+            self.accepted.discard(vid)
+        stats=self.state["stats"]
+        emergency_pending=[waits[vid] for vid,event in self.pending.items() if event.vType in EMERGENCY]
+        stats["emergencyWaitTotal"]+=sum(emergency_pending)
+        stats["emergencyCount"]+=len(emergency_pending)
+        stats["avgEmergencyWaitSec"]=stats["emergencyWaitTotal"]/max(1,stats["emergencyCount"])
+        for tls,start in self.requests.items():
+            self.state["pedDemand"][tls]=max(tick-start,self.state["pedDemand"].get(tls,0))
         self.signals()
+        for tls,status in self.state["signals"].items():
+            if status["pedWalkActive"]:
+                self.requests.pop(tls,None)
         return self.snapshot()
+
+    def step(self):
+        return self.advance(*self.spawn.batch(self.tick+1))
 
     def snapshot(self):
         return {**self.state,"blocks":copy.deepcopy(self.blocks),"control":dict(playing=self.playing,speed=self.speed,seed=self.seed,preset=self.spawn.preset,volumes=self.spawn.volumes.copy(),mix=self.spawn.mix.copy(),config=self.config.copy())}

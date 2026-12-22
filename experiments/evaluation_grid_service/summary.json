@@ -1,0 +1,2414 @@
+[
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "adaptive",
+    "metric": "avgWaitAll",
+    "n": 3,
+    "mean": 77.81333333333333,
+    "ci95": [
+      71.41,
+      82.17
+    ],
+    "improvementPct": 5.958183942311558,
+    "improvementCI95": [
+      5.290456431535273,
+      6.7754569190600495
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "adaptive",
+    "metric": "meanOccupancy",
+    "n": 3,
+    "mean": 8.871399305880761,
+    "ci95": [
+      7.705555251162937,
+      9.469923702819143
+    ],
+    "improvementPct": 4.186992423421652,
+    "improvementCI95": [
+      2.583586937002173,
+      5.454093405629683
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "adaptive",
+    "metric": "meanQueue",
+    "n": 3,
+    "mean": 201.8811111111111,
+    "ci95": [
+      182.52666666666667,
+      211.61
+    ],
+    "improvementPct": 8.484521854758285,
+    "improvementCI95": [
+      5.923236514522805,
+      11.410590347996306
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "adaptive",
+    "metric": "maxWaitSec",
+    "n": 3,
+    "mean": 252.33333333333334,
+    "ci95": [
+      241.0,
+      259.0
+    ],
+    "improvementPct": -17.182662538699688,
+    "improvementCI95": [
+      -24.51923076923077,
+      -11.059907834101383
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "adaptive",
+    "metric": "p95WaitSec",
+    "n": 3,
+    "mean": 190.0,
+    "ci95": [
+      184.0,
+      198.0
+    ],
+    "improvementPct": -10.894941634241238,
+    "improvementCI95": [
+      -15.116279069767442,
+      -7.428571428571429
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "adaptive",
+    "metric": "totalTravelTimeSec",
+    "n": 3,
+    "mean": 137320.66666666666,
+    "ci95": [
+      124576.0,
+      148233.0
+    ],
+    "improvementPct": 3.0570439554491977,
+    "improvementCI95": [
+      1.6167891205224698,
+      4.399650995829813
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "adaptive",
+    "metric": "throughputVehPerMin",
+    "n": 3,
+    "mean": 64.86666666666667,
+    "ci95": [
+      58.4,
+      68.8
+    ],
+    "improvementPct": -2.7972027972027873,
+    "improvementCI95": [
+      -6.109324758842461,
+      1.17647058823529
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "adaptive",
+    "metric": "gridlockSeconds",
+    "n": 3,
+    "mean": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ],
+    "improvementPct": null,
+    "improvementCI95": null
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "adaptive",
+    "metric": "avgEmergencyWaitSec",
+    "n": 3,
+    "mean": 76.09929111907606,
+    "ci95": [
+      74.36,
+      77.41935483870968
+    ],
+    "improvementPct": 0.9721950434823021,
+    "improvementCI95": [
+      -11.675675675675675,
+      7.558428642466432
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "adaptive",
+    "metric": "fairnessGapSec",
+    "n": 3,
+    "mean": 91.96889753955573,
+    "ci95": [
+      83.1636963226156,
+      97.19840217609986
+    ],
+    "improvementPct": -21.55373174983407,
+    "improvementCI95": [
+      -40.861594325219166,
+      -4.72589057403624
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "adaptive",
+    "metric": "pendingEntry",
+    "n": 3,
+    "mean": 344.6666666666667,
+    "ci95": [
+      255.0,
+      393.0
+    ],
+    "improvementPct": -5.5102040816326525,
+    "improvementCI95": [
+      -8.264462809917354,
+      -1.5789473684210527
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "adaptive",
+    "metric": "collisionVehicleEvents",
+    "n": 3,
+    "mean": 2.0,
+    "ci95": [
+      0.0,
+      6.0
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      0.0,
+      -0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "fixed",
+    "metric": "avgWaitAll",
+    "n": 3,
+    "mean": 82.74333333333333,
+    "ci95": [
+      76.6,
+      86.76
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "fixed",
+    "metric": "meanOccupancy",
+    "n": 3,
+    "mean": 9.259076121569729,
+    "ci95": [
+      8.150067547844277,
+      9.938116982376446
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "fixed",
+    "metric": "meanQueue",
+    "n": 3,
+    "mean": 220.59777777777776,
+    "ci95": [
+      206.03666666666666,
+      230.82333333333335
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "fixed",
+    "metric": "maxWaitSec",
+    "n": 3,
+    "mean": 215.33333333333334,
+    "ci95": [
+      208.0,
+      221.0
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "fixed",
+    "metric": "p95WaitSec",
+    "n": 3,
+    "mean": 171.33333333333334,
+    "ci95": [
+      167.0,
+      175.0
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "fixed",
+    "metric": "totalTravelTimeSec",
+    "n": 3,
+    "mean": 141651.0,
+    "ci95": [
+      128727.0,
+      150669.0
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "fixed",
+    "metric": "throughputVehPerMin",
+    "n": 3,
+    "mean": 66.73333333333333,
+    "ci95": [
+      62.20000000000001,
+      70.0
+    ],
+    "improvementPct": 0.0,
+    "improvementCI95": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "fixed",
+    "metric": "gridlockSeconds",
+    "n": 3,
+    "mean": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ],
+    "improvementPct": null,
+    "improvementCI95": null
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "fixed",
+    "metric": "avgEmergencyWaitSec",
+    "n": 3,
+    "mean": 76.84638789326961,
+    "ci95": [
+      68.51851851851852,
+      81.58064516129032
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "fixed",
+    "metric": "fairnessGapSec",
+    "n": 3,
+    "mean": 75.66110576418504,
+    "ci95": [
+      69.00277016011165,
+      79.41082751053123
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "fixed",
+    "metric": "pendingEntry",
+    "n": 3,
+    "mean": 326.6666666666667,
+    "ci95": [
+      237.0,
+      380.0
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "fixed",
+    "metric": "collisionVehicleEvents",
+    "n": 3,
+    "mean": 2.0,
+    "ci95": [
+      0.0,
+      6.0
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      0.0,
+      -0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "mappo",
+    "metric": "avgWaitAll",
+    "n": 3,
+    "mean": 87.53666666666668,
+    "ci95": [
+      83.42,
+      89.62
+    ],
+    "improvementPct": -5.793014542964208,
+    "improvementCI95": [
+      -8.903394255874684,
+      -3.238819732595652
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "mappo",
+    "metric": "meanOccupancy",
+    "n": 3,
+    "mean": 9.511105635946427,
+    "ci95": [
+      8.465049422824764,
+      10.304729943258096
+    ],
+    "improvementPct": -2.7219725928116723,
+    "improvementCI95": [
+      -3.86477625039809,
+      -0.7688447749900499
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "mappo",
+    "metric": "meanQueue",
+    "n": 3,
+    "mean": 234.00222222222223,
+    "ci95": [
+      225.29,
+      239.11666666666667
+    ],
+    "improvementPct": -6.076418620113037,
+    "improvementCI95": [
+      -9.344615036158611,
+      -3.5929354340260176
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "mappo",
+    "metric": "maxWaitSec",
+    "n": 3,
+    "mean": 224.33333333333334,
+    "ci95": [
+      211.0,
+      240.0
+    ],
+    "improvementPct": -4.179566563467492,
+    "improvementCI95": [
+      -8.597285067873303,
+      -1.4423076923076923
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "mappo",
+    "metric": "p95WaitSec",
+    "n": 3,
+    "mean": 174.33333333333334,
+    "ci95": [
+      166.0,
+      183.0
+    ],
+    "improvementPct": -1.7509727626459144,
+    "improvementCI95": [
+      -4.571428571428571,
+      0.5988023952095808
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "mappo",
+    "metric": "totalTravelTimeSec",
+    "n": 3,
+    "mean": 145592.33333333334,
+    "ci95": [
+      133164.0,
+      154926.0
+    ],
+    "improvementPct": -2.7824253505681873,
+    "improvementCI95": [
+      -3.4468293365028315,
+      -2.150360339935558
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "mappo",
+    "metric": "throughputVehPerMin",
+    "n": 3,
+    "mean": 58.4,
+    "ci95": [
+      54.0,
+      61.20000000000001
+    ],
+    "improvementPct": -12.487512487512491,
+    "improvementCI95": [
+      -13.183279742765288,
+      -11.764705882352942
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "mappo",
+    "metric": "gridlockSeconds",
+    "n": 3,
+    "mean": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ],
+    "improvementPct": null,
+    "improvementCI95": null
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "mappo",
+    "metric": "avgEmergencyWaitSec",
+    "n": 3,
+    "mean": 59.18639585822382,
+    "ci95": [
+      43.7037037037037,
+      74.93548387096774
+    ],
+    "improvementPct": 22.98090062420812,
+    "improvementCI95": [
+      8.145512060102801,
+      36.21621621621622
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "mappo",
+    "metric": "fairnessGapSec",
+    "n": 3,
+    "mean": 79.57351035442251,
+    "ci95": [
+      75.095988366052,
+      83.14071986627248
+    ],
+    "improvementPct": -5.170958778254399,
+    "improvementCI95": [
+      -20.488959607499254,
+      4.421208669925631
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "mappo",
+    "metric": "pendingEntry",
+    "n": 3,
+    "mean": 396.3333333333333,
+    "ci95": [
+      305.0,
+      466.0
+    ],
+    "improvementPct": -21.326530612244884,
+    "improvementCI95": [
+      -28.69198312236287,
+      -15.151515151515152
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "mappo",
+    "metric": "collisionVehicleEvents",
+    "n": 3,
+    "mean": 1.3333333333333333,
+    "ci95": [
+      0.0,
+      2.0
+    ],
+    "improvementPct": 33.333333333333336,
+    "improvementCI95": [
+      0.0,
+      66.66666666666667
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "pressure",
+    "metric": "avgWaitAll",
+    "n": 3,
+    "mean": 89.57333333333334,
+    "ci95": [
+      85.79,
+      93.07
+    ],
+    "improvementPct": -8.254441445433686,
+    "improvementCI95": [
+      -11.997389033942575,
+      -5.879580534935778
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "pressure",
+    "metric": "meanOccupancy",
+    "n": 3,
+    "mean": 9.79307376707981,
+    "ci95": [
+      8.623403449002529,
+      10.433494493615559
+    ],
+    "improvementPct": -5.767288641963876,
+    "improvementCI95": [
+      -7.68342750682168,
+      -3.8659876607028556
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "pressure",
+    "metric": "meanQueue",
+    "n": 3,
+    "mean": 247.10888888888886,
+    "ci95": [
+      236.49666666666667,
+      252.54333333333332
+    ],
+    "improvementPct": -12.017850487060404,
+    "improvementCI95": [
+      -14.783776350487782,
+      -9.298597773188721
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "pressure",
+    "metric": "maxWaitSec",
+    "n": 3,
+    "mean": 241.0,
+    "ci95": [
+      230.0,
+      248.0
+    ],
+    "improvementPct": -11.919504643962842,
+    "improvementCI95": [
+      -17.78846153846154,
+      -5.990783410138249
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "pressure",
+    "metric": "p95WaitSec",
+    "n": 3,
+    "mean": 184.0,
+    "ci95": [
+      180.0,
+      188.0
+    ],
+    "improvementPct": -7.39299610894941,
+    "improvementCI95": [
+      -10.179640718562874,
+      -4.651162790697675
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "pressure",
+    "metric": "totalTravelTimeSec",
+    "n": 3,
+    "mean": 147336.0,
+    "ci95": [
+      135053.0,
+      157094.0
+    ],
+    "improvementPct": -4.01338500963636,
+    "improvementCI95": [
+      -4.914275948324749,
+      -2.9569172214321537
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "pressure",
+    "metric": "throughputVehPerMin",
+    "n": 3,
+    "mean": 53.666666666666664,
+    "ci95": [
+      50.20000000000001,
+      57.79999999999999
+    ],
+    "improvementPct": -19.580419580419584,
+    "improvementCI95": [
+      -22.058823529411764,
+      -17.42857142857144
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "pressure",
+    "metric": "gridlockSeconds",
+    "n": 3,
+    "mean": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ],
+    "improvementPct": null,
+    "improvementCI95": null
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "pressure",
+    "metric": "avgEmergencyWaitSec",
+    "n": 3,
+    "mean": 62.43743528474712,
+    "ci95": [
+      49.370370370370374,
+      74.74193548387096
+    ],
+    "improvementPct": 18.750331672758378,
+    "improvementCI95": [
+      8.382759984183478,
+      27.94594594594594
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "pressure",
+    "metric": "fairnessGapSec",
+    "n": 3,
+    "mean": 93.56142894575491,
+    "ci95": [
+      79.94858310200466,
+      104.3886429054722
+    ],
+    "improvementPct": -23.65855349426201,
+    "improvementCI95": [
+      -39.62781581989741,
+      -0.6771816996896446
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "pressure",
+    "metric": "pendingEntry",
+    "n": 3,
+    "mean": 389.6666666666667,
+    "ci95": [
+      309.0,
+      437.0
+    ],
+    "improvementPct": -19.285714285714285,
+    "improvementCI95": [
+      -30.379746835443036,
+      -11.31578947368421
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "extreme",
+    "controller": "pressure",
+    "metric": "collisionVehicleEvents",
+    "n": 3,
+    "mean": 0.6666666666666666,
+    "ci95": [
+      0.0,
+      2.0
+    ],
+    "improvementPct": 66.66666666666667,
+    "improvementCI95": [
+      66.66666666666667,
+      66.66666666666667
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "adaptive",
+    "metric": "avgWaitAll",
+    "n": 3,
+    "mean": 37.38333333333333,
+    "ci95": [
+      34.42,
+      38.96
+    ],
+    "improvementPct": 34.579711835734706,
+    "improvementCI95": [
+      32.4783362218371,
+      37.166849215041985
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "adaptive",
+    "metric": "meanOccupancy",
+    "n": 3,
+    "mean": 4.21996148457744,
+    "ci95": [
+      3.5317037635415693,
+      4.836204665012019
+    ],
+    "improvementPct": 18.65057162083264,
+    "improvementCI95": [
+      17.25029809822889,
+      20.854648455658705
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "adaptive",
+    "metric": "meanQueue",
+    "n": 3,
+    "mean": 70.68555555555555,
+    "ci95": [
+      59.656666666666666,
+      77.42333333333333
+    ],
+    "improvementPct": 35.696235798326114,
+    "improvementCI95": [
+      34.742786502964066,
+      37.49301480860575
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "adaptive",
+    "metric": "maxWaitSec",
+    "n": 3,
+    "mean": 140.33333333333334,
+    "ci95": [
+      120.0,
+      151.0
+    ],
+    "improvementPct": 27.413793103448274,
+    "improvementCI95": [
+      16.574585635359117,
+      38.144329896907216
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "adaptive",
+    "metric": "p95WaitSec",
+    "n": 3,
+    "mean": 89.66666666666667,
+    "ci95": [
+      87.0,
+      92.0
+    ],
+    "improvementPct": 31.89873417721518,
+    "improvementCI95": [
+      27.419354838709676,
+      36.496350364963504
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "adaptive",
+    "metric": "totalTravelTimeSec",
+    "n": 3,
+    "mean": 51670.666666666664,
+    "ci95": [
+      45317.0,
+      54874.0
+    ],
+    "improvementPct": 14.90011144477445,
+    "improvementCI95": [
+      13.976587998995733,
+      15.421799178798059
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "adaptive",
+    "metric": "throughputVehPerMin",
+    "n": 3,
+    "mean": 67.33333333333333,
+    "ci95": [
+      63.4,
+      69.8
+    ],
+    "improvementPct": 22.72174969623328,
+    "improvementCI95": [
+      18.62068965517241,
+      25.793650793650794
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "adaptive",
+    "metric": "gridlockSeconds",
+    "n": 3,
+    "mean": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ],
+    "improvementPct": null,
+    "improvementCI95": null
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "adaptive",
+    "metric": "avgEmergencyWaitSec",
+    "n": 3,
+    "mean": 42.001831501831504,
+    "ci95": [
+      36.23076923076923,
+      48.84615384615385
+    ],
+    "improvementPct": 21.834418351000373,
+    "improvementCI95": [
+      17.63942931258105,
+      29.70149253731343
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "adaptive",
+    "metric": "fairnessGapSec",
+    "n": 3,
+    "mean": 44.400371571161976,
+    "ci95": [
+      35.131623369789246,
+      54.981905226279025
+    ],
+    "improvementPct": 34.39253659684203,
+    "improvementCI95": [
+      22.521037710665162,
+      50.67544662626282
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "adaptive",
+    "metric": "pendingEntry",
+    "n": 3,
+    "mean": 5.666666666666667,
+    "ci95": [
+      0.0,
+      10.0
+    ],
+    "improvementPct": 5.55555555555555,
+    "improvementCI95": [
+      -366.6666666666667,
+      100.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "adaptive",
+    "metric": "collisionVehicleEvents",
+    "n": 3,
+    "mean": 1.3333333333333333,
+    "ci95": [
+      0.0,
+      2.0
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      0.0,
+      -0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "fixed",
+    "metric": "avgWaitAll",
+    "n": 3,
+    "mean": 57.14333333333334,
+    "ci95": [
+      54.78,
+      58.95000000000001
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "fixed",
+    "metric": "meanOccupancy",
+    "n": 3,
+    "mean": 5.187450690997262,
+    "ci95": [
+      4.462300936982922,
+      5.84437714440698
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "fixed",
+    "metric": "meanQueue",
+    "n": 3,
+    "mean": 109.92444444444443,
+    "ci95": [
+      95.44,
+      118.64333333333333
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "fixed",
+    "metric": "maxWaitSec",
+    "n": 3,
+    "mean": 193.33333333333334,
+    "ci95": [
+      181.0,
+      205.0
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "fixed",
+    "metric": "p95WaitSec",
+    "n": 3,
+    "mean": 131.66666666666666,
+    "ci95": [
+      124.0,
+      137.0
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "fixed",
+    "metric": "totalTravelTimeSec",
+    "n": 3,
+    "mean": 60717.666666666664,
+    "ci95": [
+      53580.0,
+      64845.0
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "fixed",
+    "metric": "throughputVehPerMin",
+    "n": 3,
+    "mean": 54.86666666666667,
+    "ci95": [
+      50.4,
+      58.0
+    ],
+    "improvementPct": 0.0,
+    "improvementCI95": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "fixed",
+    "metric": "gridlockSeconds",
+    "n": 3,
+    "mean": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ],
+    "improvementPct": null,
+    "improvementCI95": null
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "fixed",
+    "metric": "avgEmergencyWaitSec",
+    "n": 3,
+    "mean": 53.734432234432234,
+    "ci95": [
+      50.357142857142854,
+      59.3076923076923
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "fixed",
+    "metric": "fairnessGapSec",
+    "n": 3,
+    "mean": 67.67579367963309,
+    "ci95": [
+      60.838297590009574,
+      71.22542621641873
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "fixed",
+    "metric": "pendingEntry",
+    "n": 3,
+    "mean": 6.0,
+    "ci95": [
+      0.0,
+      15.0
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      0.0,
+      -0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "fixed",
+    "metric": "collisionVehicleEvents",
+    "n": 3,
+    "mean": 1.3333333333333333,
+    "ci95": [
+      0.0,
+      2.0
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "mappo",
+    "metric": "avgWaitAll",
+    "n": 3,
+    "mean": 58.99333333333333,
+    "ci95": [
+      53.91,
+      61.95000000000001
+    ],
+    "improvementPct": -3.2374730210581477,
+    "improvementCI95": [
+      -5.9272097053725945,
+      1.5881708652793072
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "mappo",
+    "metric": "meanOccupancy",
+    "n": 3,
+    "mean": 5.316685950719615,
+    "ci95": [
+      4.485495235084761,
+      6.128611462333365
+    ],
+    "improvementPct": -2.4913057958630476,
+    "improvementCI95": [
+      -4.863380834318577,
+      -0.5197833680289782
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "mappo",
+    "metric": "meanQueue",
+    "n": 3,
+    "mean": 118.05888888888889,
+    "ci95": [
+      98.86333333333333,
+      130.06333333333333
+    ],
+    "improvementPct": -7.40003234544941,
+    "improvementCI95": [
+      -9.625488157783836,
+      -3.5868957809443964
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "mappo",
+    "metric": "maxWaitSec",
+    "n": 3,
+    "mean": 204.0,
+    "ci95": [
+      197.0,
+      213.0
+    ],
+    "improvementPct": -5.517241379310339,
+    "improvementCI95": [
+      -11.602209944751381,
+      3.902439024390244
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "mappo",
+    "metric": "p95WaitSec",
+    "n": 3,
+    "mean": 132.33333333333334,
+    "ci95": [
+      120.0,
+      145.0
+    ],
+    "improvementPct": -0.5063291139240651,
+    "improvementCI95": [
+      -8.208955223880597,
+      12.408759124087592
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "mappo",
+    "metric": "totalTravelTimeSec",
+    "n": 3,
+    "mean": 61108.0,
+    "ci95": [
+      52710.0,
+      66298.0
+    ],
+    "improvementPct": -0.6428661619627496,
+    "improvementCI95": [
+      -2.2407278895828515,
+      1.6237402015677491
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "mappo",
+    "metric": "throughputVehPerMin",
+    "n": 3,
+    "mean": 52.800000000000004,
+    "ci95": [
+      51.0,
+      55.0
+    ],
+    "improvementPct": -3.7667071688942824,
+    "improvementCI95": [
+      -9.655172413793105,
+      1.1904761904761934
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "mappo",
+    "metric": "gridlockSeconds",
+    "n": 3,
+    "mean": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ],
+    "improvementPct": null,
+    "improvementCI95": null
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "mappo",
+    "metric": "avgEmergencyWaitSec",
+    "n": 3,
+    "mean": 38.494505494505496,
+    "ci95": [
+      31.71428571428571,
+      47.23076923076923
+    ],
+    "improvementPct": 28.36156651555949,
+    "improvementCI95": [
+      20.363164721141363,
+      37.02127659574468
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "mappo",
+    "metric": "fairnessGapSec",
+    "n": 3,
+    "mean": 74.05067966689712,
+    "ci95": [
+      70.21419137976561,
+      77.26061925817184
+    ],
+    "improvementPct": -9.419743220806211,
+    "improvementCI95": [
+      -22.747071040687498,
+      1.419766634432591
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "mappo",
+    "metric": "pendingEntry",
+    "n": 3,
+    "mean": 15.666666666666666,
+    "ci95": [
+      10.0,
+      22.0
+    ],
+    "improvementPct": -161.11111111111111,
+    "improvementCI95": [
+      -1233.3333333333335,
+      -46.666666666666664
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "mappo",
+    "metric": "collisionVehicleEvents",
+    "n": 3,
+    "mean": 2.0,
+    "ci95": [
+      2.0,
+      2.0
+    ],
+    "improvementPct": -50.00000000000001,
+    "improvementCI95": [
+      -200.00000000000003,
+      -0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "pressure",
+    "metric": "avgWaitAll",
+    "n": 3,
+    "mean": 62.53999999999999,
+    "ci95": [
+      55.73,
+      66.1
+    ],
+    "improvementPct": -9.444087965933594,
+    "improvementCI95": [
+      -14.020797227036386,
+      -1.7342095655348588
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "pressure",
+    "metric": "meanOccupancy",
+    "n": 3,
+    "mean": 5.355622189571561,
+    "ci95": [
+      4.467105230089601,
+      6.035019393322094
+    ],
+    "improvementPct": -3.241891028789116,
+    "improvementCI95": [
+      -5.880653065524342,
+      -0.1076640319540354
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "pressure",
+    "metric": "meanQueue",
+    "n": 3,
+    "mean": 123.22555555555556,
+    "ci95": [
+      102.24666666666667,
+      135.49666666666667
+    ],
+    "improvementPct": -12.100230461326987,
+    "improvementCI95": [
+      -14.205040316916254,
+      -7.131880413523336
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "pressure",
+    "metric": "maxWaitSec",
+    "n": 3,
+    "mean": 201.0,
+    "ci95": [
+      188.0,
+      218.0
+    ],
+    "improvementPct": -3.965517241379305,
+    "improvementCI95": [
+      -20.441988950276244,
+      3.902439024390244
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "pressure",
+    "metric": "p95WaitSec",
+    "n": 3,
+    "mean": 147.66666666666666,
+    "ci95": [
+      133.0,
+      164.0
+    ],
+    "improvementPct": -12.151898734177216,
+    "improvementCI95": [
+      -22.388059701492537,
+      2.9197080291970803
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "pressure",
+    "metric": "totalTravelTimeSec",
+    "n": 3,
+    "mean": 62678.333333333336,
+    "ci95": [
+      54353.0,
+      67247.0
+    ],
+    "improvementPct": -3.2291535138043375,
+    "improvementCI95": [
+      -4.2477403966859155,
+      -1.442702500933184
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "pressure",
+    "metric": "throughputVehPerMin",
+    "n": 3,
+    "mean": 48.333333333333336,
+    "ci95": [
+      47.79999999999999,
+      49.4
+    ],
+    "improvementPct": -11.907654921020653,
+    "improvementCI95": [
+      -17.58620689655174,
+      -5.158730158730176
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "pressure",
+    "metric": "gridlockSeconds",
+    "n": 3,
+    "mean": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ],
+    "improvementPct": null,
+    "improvementCI95": null
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "pressure",
+    "metric": "avgEmergencyWaitSec",
+    "n": 3,
+    "mean": 35.07692307692308,
+    "ci95": [
+      23.692307692307693,
+      46.53846153846154
+    ],
+    "improvementPct": 34.72170148948498,
+    "improvementCI95": [
+      21.53047989623864,
+      54.02985074626866
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "pressure",
+    "metric": "fairnessGapSec",
+    "n": 3,
+    "mean": 80.92615690994224,
+    "ci95": [
+      68.38364424828356,
+      92.83623354245888
+    ],
+    "improvementPct": -19.579176703910342,
+    "improvementCI95": [
+      -34.057980203044366,
+      3.989841997575979
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "pressure",
+    "metric": "pendingEntry",
+    "n": 3,
+    "mean": 21.0,
+    "ci95": [
+      3.0,
+      39.0
+    ],
+    "improvementPct": -250.0,
+    "improvementCI95": [
+      -1400.0,
+      -0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "high",
+    "controller": "pressure",
+    "metric": "collisionVehicleEvents",
+    "n": 3,
+    "mean": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ],
+    "improvementPct": 99.99999999999999,
+    "improvementCI95": [
+      99.99999999999999,
+      100.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "adaptive",
+    "metric": "avgWaitAll",
+    "n": 3,
+    "mean": 45.129999999999995,
+    "ci95": [
+      42.08,
+      48.37
+    ],
+    "improvementPct": 33.361224590244625,
+    "improvementCI95": [
+      33.18513813909178,
+      33.61890694239292
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "adaptive",
+    "metric": "meanOccupancy",
+    "n": 3,
+    "mean": 4.736824005130447,
+    "ci95": [
+      3.646984239876994,
+      5.72234176461865
+    ],
+    "improvementPct": 15.186848565116362,
+    "improvementCI95": [
+      13.458111508099112,
+      16.082574962753764
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "adaptive",
+    "metric": "meanQueue",
+    "n": 3,
+    "mean": 81.02333333333333,
+    "ci95": [
+      66.42333333333333,
+      94.08999999999999
+    ],
+    "improvementPct": 34.10594231186294,
+    "improvementCI95": [
+      33.26747262315396,
+      35.127560375085125
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "adaptive",
+    "metric": "maxWaitSec",
+    "n": 3,
+    "mean": 125.0,
+    "ci95": [
+      115.0,
+      131.0
+    ],
+    "improvementPct": 33.39253996447602,
+    "improvementCI95": [
+      29.508196721311474,
+      36.407766990291265
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "adaptive",
+    "metric": "p95WaitSec",
+    "n": 3,
+    "mean": 95.33333333333333,
+    "ci95": [
+      91.0,
+      98.0
+    ],
+    "improvementPct": 27.59493670886076,
+    "improvementCI95": [
+      25.954198473282442,
+      28.90625
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "adaptive",
+    "metric": "totalTravelTimeSec",
+    "n": 3,
+    "mean": 57916.666666666664,
+    "ci95": [
+      49027.0,
+      66005.0
+    ],
+    "improvementPct": 14.113128457101062,
+    "improvementCI95": [
+      13.441741525145892,
+      15.051647811116576
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "adaptive",
+    "metric": "throughputVehPerMin",
+    "n": 3,
+    "mean": 68.33333333333333,
+    "ci95": [
+      67.4,
+      69.6
+    ],
+    "improvementPct": 32.08762886597939,
+    "improvementCI95": [
+      30.115830115830153,
+      35.937499999999964
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "adaptive",
+    "metric": "gridlockSeconds",
+    "n": 3,
+    "mean": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ],
+    "improvementPct": null,
+    "improvementCI95": null
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "adaptive",
+    "metric": "avgEmergencyWaitSec",
+    "n": 3,
+    "mean": 43.77777777777778,
+    "ci95": [
+      39.0,
+      48.333333333333336
+    ],
+    "improvementPct": 27.252584933530276,
+    "improvementCI95": [
+      23.681031010873937,
+      31.25
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "adaptive",
+    "metric": "fairnessGapSec",
+    "n": 3,
+    "mean": 40.27920100683986,
+    "ci95": [
+      38.05815240833526,
+      41.83811725248828
+    ],
+    "improvementPct": 35.43549402425833,
+    "improvementCI95": [
+      24.298104763998218,
+      42.61965692526814
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "adaptive",
+    "metric": "pendingEntry",
+    "n": 3,
+    "mean": 1.0,
+    "ci95": [
+      0.0,
+      3.0
+    ],
+    "improvementPct": 83.33333333333333,
+    "improvementCI95": [
+      75.0,
+      100.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "adaptive",
+    "metric": "collisionVehicleEvents",
+    "n": 3,
+    "mean": 2.0,
+    "ci95": [
+      0.0,
+      6.0
+    ],
+    "improvementPct": -200.00000000000003,
+    "improvementCI95": [
+      -500.00000000000006,
+      100.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "fixed",
+    "metric": "avgWaitAll",
+    "n": 3,
+    "mean": 67.72333333333333,
+    "ci95": [
+      62.98,
+      72.49
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "fixed",
+    "metric": "meanOccupancy",
+    "n": 3,
+    "mean": 5.585011198136179,
+    "ci95": [
+      4.214126018544535,
+      6.7719674436483395
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "fixed",
+    "metric": "meanQueue",
+    "n": 3,
+    "mean": 122.96,
+    "ci95": [
+      99.53666666666668,
+      142.08333333333334
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "fixed",
+    "metric": "maxWaitSec",
+    "n": 3,
+    "mean": 187.66666666666666,
+    "ci95": [
+      174.0,
+      206.0
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "fixed",
+    "metric": "p95WaitSec",
+    "n": 3,
+    "mean": 131.66666666666666,
+    "ci95": [
+      128.0,
+      136.0
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "fixed",
+    "metric": "totalTravelTimeSec",
+    "n": 3,
+    "mean": 67433.66666666667,
+    "ci95": [
+      56924.0,
+      76255.0
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "fixed",
+    "metric": "throughputVehPerMin",
+    "n": 3,
+    "mean": 51.73333333333333,
+    "ci95": [
+      51.20000000000001,
+      52.20000000000001
+    ],
+    "improvementPct": 0.0,
+    "improvementCI95": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "fixed",
+    "metric": "gridlockSeconds",
+    "n": 3,
+    "mean": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ],
+    "improvementPct": null,
+    "improvementCI95": null
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "fixed",
+    "metric": "avgEmergencyWaitSec",
+    "n": 3,
+    "mean": 60.17777777777778,
+    "ci95": [
+      49.0,
+      67.53333333333333
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "fixed",
+    "metric": "fairnessGapSec",
+    "n": 3,
+    "mean": 62.38598189223916,
+    "ci95": [
+      55.26693502462168,
+      71.3507991863595
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -0.0,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "fixed",
+    "metric": "pendingEntry",
+    "n": 3,
+    "mean": 6.0,
+    "ci95": [
+      0.0,
+      12.0
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      0.0,
+      -0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "fixed",
+    "metric": "collisionVehicleEvents",
+    "n": 3,
+    "mean": 0.6666666666666666,
+    "ci95": [
+      0.0,
+      2.0
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      0.0,
+      -0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "mappo",
+    "metric": "avgWaitAll",
+    "n": 3,
+    "mean": 72.90333333333335,
+    "ci95": [
+      65.61,
+      79.43
+    ],
+    "improvementPct": -7.648767042378335,
+    "improvementCI95": [
+      -9.573734308180455,
+      -4.1759288663067675
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "mappo",
+    "metric": "meanOccupancy",
+    "n": 3,
+    "mean": 5.806198101708762,
+    "ci95": [
+      4.429471736364771,
+      6.915869171661828
+    ],
+    "improvementPct": -3.9603663399349416,
+    "improvementCI95": [
+      -5.275028998561339,
+      -2.1249618993437216
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "mappo",
+    "metric": "meanQueue",
+    "n": 3,
+    "mean": 134.0588888888889,
+    "ci95": [
+      109.04,
+      153.88666666666666
+    ],
+    "improvementPct": -9.026422323429495,
+    "improvementCI95": [
+      -9.54757040956431,
+      -8.307331378299105
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "mappo",
+    "metric": "maxWaitSec",
+    "n": 3,
+    "mean": 199.66666666666666,
+    "ci95": [
+      193.0,
+      212.0
+    ],
+    "improvementPct": -6.394316163410302,
+    "improvementCI95": [
+      -10.919540229885058,
+      -2.912621359223301
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "mappo",
+    "metric": "p95WaitSec",
+    "n": 3,
+    "mean": 142.66666666666666,
+    "ci95": [
+      131.0,
+      154.0
+    ],
+    "improvementPct": -8.354430379746836,
+    "improvementCI95": [
+      -13.235294117647058,
+      0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "mappo",
+    "metric": "totalTravelTimeSec",
+    "n": 3,
+    "mean": 69100.33333333333,
+    "ci95": [
+      58225.0,
+      78056.0
+    ],
+    "improvementPct": -2.4715646487165017,
+    "improvementCI95": [
+      -2.745869621828072,
+      -2.285503478321973
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "mappo",
+    "metric": "throughputVehPerMin",
+    "n": 3,
+    "mean": 47.4,
+    "ci95": [
+      45.6,
+      48.6
+    ],
+    "improvementPct": -8.376288659793806,
+    "improvementCI95": [
+      -11.96911196911195,
+      -6.250000000000019
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "mappo",
+    "metric": "gridlockSeconds",
+    "n": 3,
+    "mean": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ],
+    "improvementPct": null,
+    "improvementCI95": null
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "mappo",
+    "metric": "avgEmergencyWaitSec",
+    "n": 3,
+    "mean": 38.50808080808081,
+    "ci95": [
+      24.5,
+      51.09090909090909
+    ],
+    "improvementPct": 36.00946689942258,
+    "improvementCI95": [
+      20.17045454545454,
+      50.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "mappo",
+    "metric": "fairnessGapSec",
+    "n": 3,
+    "mean": 68.16959526023855,
+    "ci95": [
+      58.91949784853731,
+      73.03697672703566
+    ],
+    "improvementPct": -9.27069382027131,
+    "improvementCI95": [
+      -19.841522598917233,
+      -2.3632216596089997
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "mappo",
+    "metric": "pendingEntry",
+    "n": 3,
+    "mean": 17.666666666666668,
+    "ci95": [
+      2.0,
+      43.0
+    ],
+    "improvementPct": -194.44444444444446,
+    "improvementCI95": [
+      -291.66666666666663,
+      -33.333333333333336
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "mappo",
+    "metric": "collisionVehicleEvents",
+    "n": 3,
+    "mean": 2.0,
+    "ci95": [
+      2.0,
+      2.0
+    ],
+    "improvementPct": -200.00000000000003,
+    "improvementCI95": [
+      -200.00000000000003,
+      -0.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "pressure",
+    "metric": "avgWaitAll",
+    "n": 3,
+    "mean": 74.04,
+    "ci95": [
+      67.4,
+      83.5
+    ],
+    "improvementPct": -9.32716444356944,
+    "improvementCI95": [
+      -15.188301834735833,
+      -5.199409158050216
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "pressure",
+    "metric": "meanOccupancy",
+    "n": 3,
+    "mean": 5.776380005567524,
+    "ci95": [
+      4.509702370359964,
+      6.798875269270394
+    ],
+    "improvementPct": -3.426471329103296,
+    "improvementCI95": [
+      -7.013941930419876,
+      -0.3973413316877728
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "pressure",
+    "metric": "meanQueue",
+    "n": 3,
+    "mean": 134.70222222222222,
+    "ci95": [
+      111.10333333333334,
+      155.87333333333333
+    ],
+    "improvementPct": -9.549627701872335,
+    "improvementCI95": [
+      -11.620508355379922,
+      -7.755775577557748
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "pressure",
+    "metric": "maxWaitSec",
+    "n": 3,
+    "mean": 209.0,
+    "ci95": [
+      191.0,
+      228.0
+    ],
+    "improvementPct": -11.367673179396098,
+    "improvementCI95": [
+      -13.66120218579235,
+      -9.770114942528735
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "pressure",
+    "metric": "p95WaitSec",
+    "n": 3,
+    "mean": 144.33333333333334,
+    "ci95": [
+      134.0,
+      161.0
+    ],
+    "improvementPct": -9.620253164556978,
+    "improvementCI95": [
+      -18.38235294117647,
+      -4.6875
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "pressure",
+    "metric": "totalTravelTimeSec",
+    "n": 3,
+    "mean": 69125.66666666667,
+    "ci95": [
+      58485.0,
+      79502.0
+    ],
+    "improvementPct": -2.509132431377007,
+    "improvementCI95": [
+      -4.258081437282801,
+      -0.3877202627238795
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "pressure",
+    "metric": "throughputVehPerMin",
+    "n": 3,
+    "mean": 45.46666666666667,
+    "ci95": [
+      43.4,
+      47.0
+    ],
+    "improvementPct": -12.113402061855655,
+    "improvementCI95": [
+      -16.216216216216203,
+      -8.203125000000018
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "pressure",
+    "metric": "gridlockSeconds",
+    "n": 3,
+    "mean": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ],
+    "improvementPct": null,
+    "improvementCI95": null
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "pressure",
+    "metric": "avgEmergencyWaitSec",
+    "n": 3,
+    "mean": 45.93156565656565,
+    "ci95": [
+      29.625,
+      62.63636363636363
+    ],
+    "improvementPct": 23.673543037464757,
+    "improvementCI95": [
+      2.1306818181818232,
+      39.54081632653061
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "pressure",
+    "metric": "fairnessGapSec",
+    "n": 3,
+    "mean": 76.04153324571189,
+    "ci95": [
+      63.25924940369712,
+      86.49768673929073
+    ],
+    "improvementPct": -21.888813703469957,
+    "improvementCI95": [
+      -41.798461519957,
+      -4.491292435441328
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "pressure",
+    "metric": "pendingEntry",
+    "n": 3,
+    "mean": 27.0,
+    "ci95": [
+      3.0,
+      60.0
+    ],
+    "improvementPct": -350.0,
+    "improvementCI95": [
+      -450.0,
+      -200.0
+    ]
+  },
+  {
+    "topology": "3",
+    "level": "surge",
+    "controller": "pressure",
+    "metric": "collisionVehicleEvents",
+    "n": 3,
+    "mean": 0.6666666666666666,
+    "ci95": [
+      0.0,
+      2.0
+    ],
+    "improvementPct": -0.0,
+    "improvementCI95": [
+      -99.99999999999999,
+      100.0
+    ]
+  }
+]

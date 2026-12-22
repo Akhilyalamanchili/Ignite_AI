@@ -1,0 +1,5 @@
+-r requirements.txt
+numpy>=1.26
+torch>=2.5
+gymnasium>=1.0
+matplotlib>=3.8

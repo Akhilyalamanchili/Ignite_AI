@@ -7,7 +7,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from backend.sim.config import NET, PCU, binary
+from backend.sim.config import NET, VEHICLES, binary
 
 POINTS = {"J1": (-130, 0), "J2": (0, 0), "J3": (130, 0), "W": (-212, 0), "E": (212, 0), "NE": (60, 60)}
 for i, x in enumerate((-130, 0, 130), 1):
@@ -40,9 +40,8 @@ def build():
         for j in (a,b):
             if j.startswith("J"):
                 add(connections,"crossing",node=j,edges=f"{a}-{b} {b}-{a}",width=3.5)
-    data = [("motorcycle",2.1,.8,13.9,.8),("taxi",2.6,1.3,11.1,1),("passenger",4.2,1.7,13.9,1.8),("delivery",5,1.9,12.5,2),("bus",10.5,2.5,10,2.5),("truck",8.5,2.4,9.5,2.5)]
-    for id,(vc,l,w,s,g) in zip(PCU,data):
-        add(routes,"vType",id=id,vClass=vc,length=l,width=w,maxSpeed=s,minGap=g,laneChangeModel="SL2015",lcSublane=1,tau=1.5,lcAssertive=.75,minGapLat=.35,latAlignment="left" if id in ("auto","motorcycle") else "center")
+    for id,(_,vc,l,w,s,g,accel) in VEHICLES.items():
+        add(routes,"vType",id=id,vClass=vc,length=l,width=w,maxSpeed=s,minGap=g,accel=accel,laneChangeModel="SL2015",lcSublane=1,tau=1.5,lcAssertive=.75,minGapLat=.35,latAlignment="left" if id in ("auto","motorcycle") else "center")
     add(routes,"vType",id="pedestrian",vClass="pedestrian",maxSpeed=1.2,speedFactor=1)
     add(routes,"vType",id="barricade",vClass="authority",length=1,width=2.8)
     for root, file in ((nodes,"roads.nod.xml"),(edges,"roads.edg.xml"),(types,"roads.typ.xml"),(connections,"roads.con.xml"),(routes,"types.rou.xml")):
@@ -60,6 +59,9 @@ def export():
         tls.append(logic)
         j = logic.get("id")
         junctions[j] = dict(id=j,center=POINTS[j],polygon=net.getNode(j).getShape(),links={},crossings=[],phases=[p.get("state") for p in logic.findall("phase")])
+    for node in root.findall("junction"):
+        if node.get("id") in junctions:
+            junctions[node.get("id")]["foes"]={q.get("index"):[i for i,x in enumerate(reversed(q.get("foes"))) if x=="1"] for q in node.findall("request")}
     save(tls,"signals.tll.xml")
     for c in root.findall("connection[@tl]"):
         j = junctions[c.get("tl")]

@@ -1,0 +1,14 @@
+{
+  "episodes_per_stage": 20,
+  "duration": 900,
+  "workers": 4,
+  "epochs": 5,
+  "start_stage": 0,
+  "end_stage": 6,
+  "seed": 42,
+  "device": "auto",
+  "pressure_prior": 3.0,
+  "reward_weights": [0.45, 0.35, 0.12, 0.08],
+  "output": "models/graph_mappo.pt",
+  "log": "experiments/training.jsonl"
+}

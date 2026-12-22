@@ -7,7 +7,11 @@ from collections import deque
 import traci
 from .engine import World
 from .controllers.fixed import FixedController
-from .controllers.drl_controller import PyTorchDRLController
+from .controllers.drl_controller import PyTorchDRLController, CHECKPOINT as DQN_CHECKPOINT
+from .controllers.capacity import CapacityController
+from pathlib import Path
+
+MAPPO_CHECKPOINT=Path(__file__).resolve().parents[2]/"models"/"graph_mappo.pt"
 from .controllers.adaptive import DEFAULTS
 from .data_loader import route_catalog
 
@@ -16,11 +20,14 @@ BOUNDS=dict(minGreen=(1,180),maxGreen=(1,180),amberDuration=(3,60),allRedDuratio
             densityCap=(1,500),platoonCap=(1,100),**{f"w{i}":(0,1) for i in range(1,6)})
 
 class DualRunner:
-    def __init__(self,seed=42,gui=""):
+    def __init__(self,seed=42,gui="",controller_name="dynamic",factory=None):
         self.gui=gui
+        self.controller_name=controller_name
+        if factory is None:
+            factory=self.controller_factory(controller_name)
         self.worlds={}
         try:
-            for name,ctrl in (("fixed",FixedController),("dynamic",PyTorchDRLController)):
+            for name,ctrl in (("fixed",FixedController),("dynamic",factory)):
                 w=World(name,seed,gui in (name,"both"),ctrl)
                 self.worlds[name]=w
                 w.config.update(DEFAULTS)
@@ -28,6 +35,8 @@ class DualRunner:
                 w.accepted=set()
                 w.requests={}
             self.fixed,self.dynamic=self.worlds.values()
+            if controller_name=="drl":
+                self.dynamic.controller.enabled=True
             self.catalog=route_catalog(self.fixed)
         except BaseException:
             self.close()
@@ -38,6 +47,21 @@ class DualRunner:
         self.events=[]
         self.last_batch=[]
         self.generation=0
+
+    @staticmethod
+    def controller_factory(name):
+        if name in ("dynamic","drl"):
+            return PyTorchDRLController
+        if name=="pressure":
+            return CapacityController
+        if name=="mappo":
+            import torch
+            from backend.rl.checkpoints import load_model
+            from backend.rl.controller import MAPPOController
+            torch.set_num_threads(1)
+            model,_=load_model(MAPPO_CHECKPOINT)
+            return lambda geometry: MAPPOController(geometry,model)
+        raise ValueError("Unknown controller")
 
     def close(self):
         try:
@@ -57,8 +81,9 @@ class DualRunner:
                     deltas=dict(waitReductionPct=delta("avgWaitAll",-1),throughputGainPct=delta("rollingVehPerMin",1),
                                 maxQueueReductionPct=delta("maxQueueOverall",-1)),
                     scores=self.dynamic.controller.scores.copy(),newDecisions=list(self.events),
-                    pendingPerturbations=[],activeController="drl" if self.dynamic.controller.enabled else "dynamic",
-                    drlAvailable=self.dynamic.controller.model is not None,requestedIds=[e.veh_id for e in self.last_batch])
+                    pendingPerturbations=[],activeController=self.controller_name,
+                    drlAvailable=DQN_CHECKPOINT.is_file(),mappoAvailable=MAPPO_CHECKPOINT.is_file(),
+                    aiDecisions=getattr(self.dynamic.controller,"decision_details",{}).copy(),requestedIds=[e.veh_id for e in self.last_batch])
 
     def walk(self,crossing):
         for w in self.worlds.values():
@@ -70,35 +95,8 @@ class DualRunner:
         scheduled=None if self.schedule is None else self.schedule.get(tick-self.origin-1,[])
         batch,walk=self.fixed.spawn.batch(tick,scheduled)
         self.last_batch=batch
-        if walk: self.walk(walk)
         for w in self.worlds.values():
-            w.pending.update((e.veh_id,e) for e in batch)
-            for vid,event in w.pending.items():
-                if vid in w.accepted: continue
-                if w.blocks and any(all(a in w.blocks or b in w.blocks for a,b in choices)
-                                    for choices in w.spawn.route_lanes[event.route_id]):
-                    continue
-                try:
-                    w.conn.vehicle.add(vid,event.route_id,event.vType,departLane=event.departLane,departSpeed="max")
-                    w.accepted.add(vid)
-                except traci.TraCIException:
-                    continue
-            w.conn.simulationStep()
-        for w in self.worlds.values():
-            w.tick=tick
-            departed=set(w.conn.simulation.getDepartedIDList())
-            waits={vid:tick-ev.spawn_tick+int(vid not in departed) for vid,ev in w.pending.items()}
-            previous=w.state["signals"]
-            w.state=w.extractor.read(w.conn,w.blocks,tick,waits)
-            w.state["signals"]=previous
-            for vid in departed:
-                w.pending.pop(vid,None)
-                w.accepted.discard(vid)
-            for tls,start in w.requests.items():
-                w.state["pedDemand"][tls]=max(tick-start,w.state["pedDemand"].get(tls,0))
-            w.signals()
-            for tls,status in w.state["signals"].items():
-                if status["pedWalkActive"]: w.requests.pop(tls,None)
+            w.advance(batch,walk)
         self.events=list(self.dynamic.controller.events)
         snap=self.snapshot()
         self.metrics_history.append(dict(tick=tick,fixed=snap["fixed"]["stats"],dynamic=snap["dynamic"]["stats"],
@@ -113,7 +111,7 @@ class DualRunner:
             if not 0<=seed<2**31: raise ValueError("Invalid seed")
             schedule,generation=self.schedule,self.generation
             self.close()
-            self.__init__(seed,self.gui)
+            self.__init__(seed,self.gui,self.controller_name)
             self.schedule,self.generation=schedule,generation+1
         elif op=="STEP_ONCE":
             if not self.fixed.playing: return self.step()
@@ -122,9 +120,45 @@ class DualRunner:
             self.schedule=val if op=="UPLOAD_ARRIVALS" else None
             self.origin=self.fixed.tick
         elif op=="SET_ACTIVE_CONTROLLER":
-            ctrl=self.dynamic.controller
-            if val not in ("dynamic","drl") or val=="drl" and ctrl.model is None: raise ValueError("Optional plug-in — no checkpoint loaded")
-            ctrl.enabled=val=="drl"
+            if val==self.controller_name:
+                return self.snapshot()
+            if val not in ("dynamic","drl","pressure","mappo"):
+                raise ValueError("Unknown controller")
+            if val=="drl" and not DQN_CHECKPOINT.is_file() or val=="mappo" and not MAPPO_CHECKPOINT.is_file():
+                raise ValueError("Model checkpoint unavailable")
+            if {val,self.controller_name}<={"dynamic","drl"}:
+                ctrl=self.dynamic.controller
+                if val=="drl" and ctrl.model is None:
+                    raise ValueError("Optional plug-in — no checkpoint loaded")
+                ctrl.enabled=val=="drl"
+                self.controller_name=val
+            else:
+                # Phase inventories differ. Start a fresh paired run rather
+                # than transferring a live signal into an incompatible plan.
+                try:
+                    factory=self.controller_factory(val)
+                except Exception as exc:
+                    raise ValueError(f"Controller unavailable: {exc}") from exc
+                if val=="drl":
+                    probe=factory(self.dynamic.geometry)
+                    if not probe.available:
+                        raise ValueError("Optional plug-in — no checkpoint loaded")
+                schedule,generation=self.schedule,self.generation
+                seed,gui=self.fixed.seed,self.gui
+                config,volumes,mix=self.fixed.config.copy(),self.fixed.spawn.volumes.copy(),self.fixed.spawn.mix.copy()
+                preset,playing,speed=self.fixed.spawn.preset,self.fixed.playing,self.fixed.speed
+                blocks={lane:pos for lane,pos in self.fixed.blocks.items()}
+                self.close()
+                self.__init__(seed,gui,val,factory)
+                self.schedule,self.generation=schedule,generation+1
+                for w in self.worlds.values():
+                    w.config.update(config)
+                    w.spawn.volumes.update(volumes)
+                    w.spawn.mix.update(mix)
+                    w.spawn.preset=preset
+                    w.playing,w.speed=playing,speed
+                for lane in blocks:
+                    self.command(dict(type="TOGGLE_LANE_BLOCK",value=lane))
         elif op in ("UPDATE_ALGO_CONFIG","UPDATE_CONFIG"):
             if not isinstance(val,dict): raise ValueError("Expected config object")
             values={dict(amber="amberDuration",allRed="allRedDuration").get(k,k):v for k,v in val.items()}

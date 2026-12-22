@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<nodes>
+  <node id="J1" x="0" y="0" type="traffic_light" />
+  <node id="W1" x="-82" y="0" type="priority" />
+  <node id="S1" x="0" y="-82" type="priority" />
+  <node id="J2" x="130" y="0" type="traffic_light" />
+  <node id="S2" x="130" y="-82" type="priority" />
+  <node id="J3" x="260" y="0" type="traffic_light" />
+  <node id="E3" x="342" y="0" type="priority" />
+  <node id="S3" x="260" y="-82" type="priority" />
+  <node id="J4" x="0" y="130" type="traffic_light" />
+  <node id="W4" x="-82" y="130" type="priority" />
+  <node id="J5" x="130" y="130" type="traffic_light" />
+  <node id="J6" x="260" y="130" type="traffic_light" />
+  <node id="E6" x="342" y="130" type="priority" />
+  <node id="J7" x="0" y="260" type="traffic_light" />
+  <node id="W7" x="-82" y="260" type="priority" />
+  <node id="N7" x="0" y="342" type="priority" />
+  <node id="J8" x="130" y="260" type="traffic_light" />
+  <node id="N8" x="130" y="342" type="priority" />
+  <node id="J9" x="260" y="260" type="traffic_light" />
+  <node id="E9" x="342" y="260" type="priority" />
+  <node id="N9" x="260" y="342" type="priority" />
+</nodes>
