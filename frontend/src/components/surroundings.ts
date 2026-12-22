@@ -1,12 +1,111 @@
 import { garden, shadeTree } from "./landscape";
 import * as T from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Geometry, Point } from "../types/sim";
 import { Batch, segment } from "./model";
+
+// Local +X points from the kerb towards the carriageway.
+const reach = 2.45, lensHeight = 8.35;
+function lampFrame() {
+  const arm = new T.QuadraticBezierCurve3(
+    new T.Vector3(0, 7.45, 0),
+    new T.Vector3(0, 8.48, 0),
+    new T.Vector3(reach, 8.48, 0),
+  );
+  const parts = [
+    new T.CylinderGeometry(.16, .21, .55, 12).translate(0, .275, 0),
+    new T.CylinderGeometry(.074, .125, 7, 12).translate(0, 4, 0),
+    new T.TubeGeometry(arm, 10, .075, 8),
+    new T.SphereGeometry(1, 16, 8).scale(.74, .135, .34).translate(reach, 8.49, 0),
+  ];
+  const frame = mergeGeometries(parts);
+  parts.forEach(part => part.dispose());
+  return frame;
+}
+
+// Shared geometry survives day/night changes. Each layer costs one instanced draw.
+const fixture = lampFrame();
+const lens = new T.SphereGeometry(1, 16, 8)
+  .scale(.61, .095, .285).translate(reach, lensHeight, 0);
+// Clear the lane paint while keeping the glow below the raised kerb.
+const poolHeight = .045;
+const beamHeight = lensHeight - poolHeight;
+const beam = new T.CylinderGeometry(.28, 5.6, beamHeight, 24, 1, true)
+  .translate(reach, poolHeight + beamHeight / 2, 0);
+// The long axis follows the street, including on curved approaches.
+const pool = new T.CircleGeometry(1, 32).scale(7, 11, 1).rotateX(-Math.PI / 2)
+  .translate(reach, poolHeight, 0);
+
+function glowMaterial(isBeam: boolean) {
+  return new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    toneMapped: false,
+    vertexShader: `
+      varying vec2 coords;
+      varying float facing;
+      varying float distanceFade;
+      void main() {
+        vec4 p = modelViewMatrix * instanceMatrix * vec4(position, 1.);
+        vec3 n = normalMatrix * mat3(instanceMatrix) * normal;
+        facing = dot(normalize(n), normalize(-p.xyz));
+        coords = uv;
+        distanceFade = 1. - smoothstep(380., 960., -p.z);
+        gl_Position = projectionMatrix * p;
+      }
+    `,
+    fragmentShader: `
+      varying vec2 coords;
+      varying float facing;
+      varying float distanceFade;
+      void main() {
+        ${isBeam ? `
+          float edge = smoothstep(0., .85, facing);
+          float alpha = edge * smoothstep(0., .24, coords.y)
+                      * (.038 + .20 * pow(coords.y, 4.));
+        ` : `
+          vec2 offset = coords * 2. - 1.;
+          float alpha = .34 * (1. - smoothstep(0., 1., length(offset)));
+        `}
+        gl_FragColor = vec4(.72, .84, 1., alpha * distanceFade);
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+}
+
+export function addStreetlights(group: T.Group, lamps: T.Matrix4[], night: boolean) {
+  if (!lamps.length) return;
+  function layer(geometry: T.BufferGeometry, material: T.Material) {
+    const mesh = new T.InstancedMesh(geometry, material, lamps.length);
+    lamps.forEach((matrix, index) => mesh.setMatrixAt(index, matrix));
+    group.add(mesh);
+    return mesh;
+  }
+  const metal = layer(fixture, new T.MeshStandardMaterial({
+    color: "#939da6", metalness: .55, roughness: .38,
+  }));
+  metal.castShadow = metal.receiveShadow = true;
+  layer(lens, new T.MeshStandardMaterial({
+    color: night ? "#f4f8ff" : "#d2d3c9",
+    emissive: night ? "#f4f8ff" : "#000000",
+    toneMapped: !night,
+  }));
+  if (night) {
+    layer(beam, glowMaterial(true));
+    layer(pool, glowMaterial(false));
+  }
+}
+
+export function lampPlacement([x, y]: Point, towardX: number, towardY: number) {
+  return new T.Matrix4().makeRotationY(Math.atan2(towardY, towardX)).setPosition(x, 0, -y);
+}
 
 // Join opposite carriageways at each SUMO boundary to one continuous road.
 export function surroundings(geo: Geometry, batch: Batch, roads: Batch, night: boolean) {
   const paths: Point[][] = [];
-  const lamps: Point[] = [];
+  const lamps: T.Matrix4[] = [];
   for (const lane of geo.lanes.filter(l => l.index === 1 && !(l.junction in geo.junctions))) {
     const inbound = geo.lanes.find(l => l.index === 1 && l.edgeId === lane.edgeId.split("-").reverse().join("-"));
     if (!inbound) continue;
@@ -39,7 +138,10 @@ export function surroundings(geo: Geometry, batch: Batch, roads: Batch, night: b
       for(let k=0;k<8;k++) {
         segment(batch,sub(q,p,k/8),sub(q,p,(k+1)/8),.44,.22,.10,k%2===0?"#cbcbc5":"#232629");
       }
-      if(step%3===1 && t<480) lamps.push(offset(p,8));
+      if (step % 3 === 1 && t < 480) {
+        const side = step % 6 === 1 ? 1 : -1;
+        lamps.push(lampPlacement(offset(p, side * 7.8), -side * nx, -side * ny));
+      }
     }
     paths.push(path);
   }
@@ -59,10 +161,6 @@ export function surroundings(geo: Geometry, batch: Batch, roads: Batch, night: b
         segment(roads,[x+t*dx-ax*scale,y+t*dy-ay*scale],[x+t*dx+ax*scale,y+t*dy+ay*scale],14.2,.025,.098,"#333639");
       }
     }
-  }
-  for(const [x,y] of lamps) {
-    batch.part("cylinder",x,3.2,-y,.15,6.4,.15,"#767d78");
-    batch.box(x,6.45,-y,1.5,.18,.55,night?"#ffd895":"#d2d3c9");
   }
   // Deterministic parcels keep the neighbourhood identical between camera modes.
   let seed=8741;
@@ -121,6 +219,7 @@ export function surroundings(geo: Geometry, batch: Batch, roads: Batch, night: b
     const a=i*2*Math.PI/34, radius=790+random()*120;
     batch.part("ball",Math.cos(a)*radius,-48,Math.sin(a)*radius,180+random()*210,125+random()*96,190+random()*85,night?"#203024":"#354f38",a);
   }
+  return lamps;
 }
 
 export function groundMaterial(night: boolean) {

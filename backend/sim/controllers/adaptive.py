@@ -2,8 +2,8 @@
 import math
 from .base import SignalController
 
-DEFAULTS = dict(minGreen=10,maxGreen=60,amberDuration=3,allRedDuration=2,
-                antiStarvationWait=90,pedMaxWait=55,switchMargin=.08,
+DEFAULTS = dict(minGreen=8,maxGreen=35,amberDuration=3,allRedDuration=2,
+                antiStarvationWait=45,pedMaxWait=40,switchMargin=.05,
                 w1=.35,w2=.25,w3=.25,w4=.10,w5=.15,queueCap=25,densityCap=150,platoonCap=8)
 
 class InterlockedController(SignalController):
@@ -63,8 +63,13 @@ class InterlockedController(SignalController):
         starved=[i for i in other if scores[i]["wait"]>=cfg["antiStarvationWait"] and f["last"][i]<f["last"][cur]]
         if starved and scores[cur]["wait"]<cfg["antiStarvationWait"]: return min(starved,key=lambda i:(f["last"][i],-scores[i]["wait"])),False,"ANTI_STARVATION"
         if ped>=0 and max(s["D"] for s in scores)<=0: return best,True,"PED_SERVE"
-        if scores[best]["D"]-scores[cur]["D"]>cfg["switchMargin"]:
-            return best,False,"SPILLBACK_HOLD" if scores[cur]["terms"][4] else "SWITCH"
+        exceeds_margin = scores[best]["D"] - scores[cur]["D"] > cfg["switchMargin"]
+        if scores[cur]["terms"][4] and exceeds_margin:
+            return best,False,"SPILLBACK_HOLD"
+        if scores[cur]["queue"] == 0 and scores[cur]["terms"][3] == 0 and scores[best]["queue"] > 0:
+            return best, ped >= 0, "GAP_OUT"
+        if exceeds_margin:
+            return best,False,"SWITCH"
         return None
 
     def decide(self,tick,state,config):
@@ -93,6 +98,9 @@ class InterlockedController(SignalController):
                             reason=f"Hold P{cur+1}: downstream {exits} spillback {sc[cur]['spillback']:.0%}. Switch to P{target+1} (demand {sc[target]['D']:.2f} vs {sc[cur]['D']:.2f})."
                         if event=="ANTI_STARVATION":
                             reason=f"P{target+1} has waited {sc[target]['wait']:.0f}s; switch after {elapsed}s of P{cur+1} green."
+                        if event=="GAP_OUT":
+                            reason=(f"Gap-out: P{cur+1} cleared after {elapsed}s; "
+                                    f"switch to P{target+1} ({sc[target]['queue']:g} PCU waiting).")
                         self.log(tick,tls,event,cur,target,reason)
                 elif self.adaptive and elapsed>=cfg["minGreen"] and elapsed%5==0 and self.scores[tls][cur]["queue"]:
                     self.log(tick,tls,"EXTEND",cur,cur,f"Keep P{cur+1} green at {elapsed}s; {self.scores[tls][cur]['queue']:g} PCU queued.")

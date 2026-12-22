@@ -355,19 +355,19 @@ export function World(p: ViewProps & { portal: React.RefObject<HTMLDivElement>; 
       <color attach="background" args={[night ? "#131922" : "#bed2df"]} />
       <fog attach="fog" args={[night ? "#131922" : "#bed2df", 380, 960]} />
       <ambientLight
-        intensity={night ? 0.26 : 0.30}
+        intensity={night ? 0.34 : 0.30}
         color={night ? "#8fa8d6" : "#fff6e5"}
       />
       <hemisphereLight
         args={[
           night ? "#7fa6db" : "#d9ebff",
           night ? "#232d38" : "#44523c",
-          night ? 0.42 : 0.56,
+          night ? 0.54 : 0.56,
         ]}
       />
       <directionalLight
         position={[-165, 138, 115]}
-        intensity={night ? 0.78 : 2.8}
+        intensity={night ? 0.92 : 2.8}
         color={night ? "#b9d0fa" : "#fff2d9"}
         castShadow
         shadow-mapSize={[4096, 4096]}
