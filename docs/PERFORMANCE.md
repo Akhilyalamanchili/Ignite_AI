@@ -115,3 +115,29 @@ Two paired runs of the exact interactive Normal preset, 900 simulated seconds pe
 Average wait decreased by 12.4%, final queue by 29.1%, and completed trips increased by 7.9% over these two runs. Separate 450-second extreme and surge runs using seeds 401 and 402 produced identical waiting, completed-trip, queue and occupancy results to the pre-change learned policy. SUMO reported lane-following collision warnings in the normal seed 42 experiment; the four graph controller tests passed, including conflict-free protected signals, blocked receiving lanes, emergency handling and congestion clearing.
 
 This is a controller/supervisory policy refinement using the same trained checkpoint. The earlier extensive benchmarks above refer to the earlier controller configuration.
+
+## Spatially imbalanced demand training (23 December 2026)
+
+### Training and selection
+
+The model was extended with seven area-focused demand patterns: one-approach peaks, concentrated junction peaks, destination bottlenecks, directional commute peaks, moving hotspots, freight-heavy mixes and sudden event releases. A local-overload profile raises demand on one approach to 70–110 requested vehicles per minute. Curriculum stages covered corridor, 2×2 and 3×3 networks; the corridor curriculum directly targeted all nine external approaches. The reward adds 30% weight to the worst 10% of lane congestion readings, alongside the existing normalized network reward.
+
+The extension comprised 120 episodes / 72,000 simulated seconds for spatial profiles, 24 / 14,400 seconds for local overload, and 32 / 19,200 seconds for an experimental learned-transition variant: 176 episodes and 105,600 simulated seconds total. Four candidates were compared on 128 paired validation episodes spanning two network layouts, eight area demand profiles, and two seeds. The stage-9 area checkpoint won with score 0.97104, followed by the previous checkpoint at 0.97249, local-overload checkpoint at 0.97340 and learned-transition checkpoint at 0.97850. Lower is better.
+
+### Independent held-out results
+
+The selected area checkpoint and previous checkpoint were compared on 48 matched runs (8 demand patterns × 2 layouts × 3 seeds; 450 seconds each). Positive percentages below mean the area checkpoint did worse for wait and queue, or better for throughput.
+
+| Metric | Area checkpoint vs previous | Paired bootstrap 95% CI |
+|---|---:|---:|
+| Average vehicle wait | +0.10% | −0.21% to +0.45% |
+| Mean road occupancy | −0.14% | −0.53% to +0.20% |
+| Hotspot queue | +0.31% | −0.40% to +1.18% |
+| Hotspot waiting | +0.44% | −0.09% to +1.05% |
+| Throughput | +0.16% | −0.56% to +0.96% |
+
+The confidence intervals include zero. The additional training therefore did not establish a reliable gain on unseen traffic seeds, and `models/graph_mappo.pt` was left unchanged. The area candidate is saved separately as `models/graph_mappo_area_best.pt` for further experiments. The experimental learned-transition variant was worse than the area checkpoint: average wait +1.80% (95% CI +0.77% to +2.88%), hotspot queue +3.44% (+1.16% to +5.64%), hotspot waiting +1.78% (+0.31% to +3.37%), and throughput −2.07% (−3.81% to −0.25%).
+
+Across these synthetic held-out cases, the existing adaptive baseline remained stronger than both MAPPO variants. Relative to the area checkpoint, adaptive control had 18.9% lower mean wait, 11.2% lower mean occupancy, 20.3% lower mean hotspot queue, and 26.5% higher throughput. These comparisons cover this simulator and demand generator; they are not field performance claims. SUMO reported microscopic collision events in these runs. Conflict-free signal masks and transition checks do not prevent every car-following collision warning.
+
+The consolidated 192-run dataset includes adaptive, prior MAPPO, selected area MAPPO and experimental transition MAPPO rows. It is stored in [CSV](../experiments/evaluation_area_complete/runs.csv) and [JSON](../experiments/evaluation_area_complete/runs.json), with [paired summary](../experiments/evaluation_area_complete/summary.json), [corridor plots](../experiments/evaluation_area_complete/performance_corridor.png), [3×3 plots](../experiments/evaluation_area_complete/performance_3.png), [hotspot plots](../experiments/evaluation_area_complete/hotspots_corridor.png) and [run metadata](../experiments/evaluation_area_complete/metadata.json). Validation details are in [selection_area_best.json](../experiments/selection_area_best.json). Model weights remain under the Git-ignored `models/` directory.

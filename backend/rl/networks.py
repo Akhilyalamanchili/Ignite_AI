@@ -30,12 +30,13 @@ class GraphAttention(nn.Module):
         return self.norm(x+self.out(y))
 
 class GraphMAPPO(nn.Module):
-    def __init__(self,hidden=128,prior=0.,graph_enabled=True,head_of_line=False):
+    def __init__(self,hidden=128,prior=0.,graph_enabled=True,head_of_line=False,learned_transitions=False):
         super().__init__()
         self.hidden=hidden
         self.prior=prior
         self.graph_enabled=graph_enabled
         self.head_of_line=head_of_line
+        self.learned_transitions=learned_transitions
         self.movement=nn.Sequential(nn.Linear(25,64),nn.SiLU(),nn.Linear(64,hidden),nn.SiLU())
         self.phase=nn.Sequential(nn.Linear(hidden+8,hidden),nn.SiLU())
         self.temporal=nn.GRU(10,hidden,batch_first=True)

@@ -78,6 +78,23 @@ class GraphControl(unittest.TestCase):
         scores[1]["safe"]=False
         self.assertEqual(ctrl.options(tls,25,DEFAULTS),([0],"QUEUE_CLEAR"))
 
+    def test_learned_transition_preserves_oldest_service(self):
+        geometry=json.loads((NET/"network_geometry.json").read_text())
+        model=GraphMAPPO(prior=2.,learned_transitions=True)
+        ctrl=MAPPOController(geometry,model,training=True)
+        tls="J2"
+        ctrl.queue_clear_available=False
+        phases=ctrl.plans[tls]
+        scores=[dict(safe=i<3,demand=i<3,effective=p,queue=10,D=10,
+                     wait=100,oldestService=(0 if i<2 else 40),emergency=0)
+                for i,p in enumerate(phases)]
+        ctrl.scores[tls]=scores
+        options,reason=ctrl.options(tls,150,DEFAULTS)
+        self.assertEqual(reason,"ANTI_STARVATION")
+        self.assertEqual(set(options),{0,1})
+        scores[1]["safe"]=False
+        self.assertEqual(ctrl.options(tls,150,DEFAULTS),([0],"ANTI_STARVATION"))
+
     def test_closed_receiving_lanes_are_red(self):
         env=TrafficEnv(CapacityController,level="extreme",duration=120)
         try:

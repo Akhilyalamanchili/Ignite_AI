@@ -1,0 +1,21 @@
+{
+  "episodes_per_stage": 30,
+  "duration": 600,
+  "workers": 6,
+  "epochs": 5,
+  "start_stage": 7,
+  "end_stage": 10,
+  "seed": 23017,
+  "device": "auto",
+  "pressure_prior": 3.0,
+  "head_of_line": true,
+  "reward_weights": [
+    0.45,
+    0.35,
+    0.12,
+    0.08
+  ],
+  "density_tail_weight": 0.3,
+  "output": "models/graph_mappo_area.pt",
+  "log": "experiments/training_area.jsonl"
+}

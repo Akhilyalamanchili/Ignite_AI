@@ -15,16 +15,17 @@ class Rollout:
     reward: float
     topology: str
     level: str
+    scenario: dict
 
-def collect(weights,topology,level,heterogeneous,seed,duration,imitate=False,prior=0.,graph_enabled=True,reward_weights=WEIGHTS,head_of_line=False):
+def collect(weights,topology,level,heterogeneous,seed,duration,imitate=False,prior=0.,graph_enabled=True,reward_weights=WEIGHTS,head_of_line=False,density_tail_weight=0.,learned_transitions=False):
     torch.set_num_threads(1)
     torch.manual_seed(seed)
-    model=GraphMAPPO(prior=prior,graph_enabled=graph_enabled,head_of_line=head_of_line)
+    model=GraphMAPPO(prior=prior,graph_enabled=graph_enabled,head_of_line=head_of_line,learned_transitions=learned_transitions)
     model.load_state_dict(weights)
     model.eval()
     def factory(geometry):
         return MAPPOController(geometry,model,training=True,explore=not imitate)
-    env=TrafficEnv(factory,topology,level,duration,heterogeneous,randomize=True,reward_weights=reward_weights)
+    env=TrafficEnv(factory,topology,level,duration,heterogeneous,randomize=True,reward_weights=reward_weights,density_tail_weight=density_tail_weight)
     events=[]
     total=0.
     try:
@@ -44,7 +45,7 @@ def collect(weights,topology,level,heterogeneous,seed,duration,imitate=False,pri
         stats=dict(env.world.state["stats"])
         if events:
             finish_advantages(events,duration)
-        return Rollout(events,stats,total/duration,topology,level)
+        return Rollout(events,stats,total/duration,topology,level,env.scenario.describe())
     finally:
         env.close()
 

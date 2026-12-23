@@ -49,7 +49,18 @@ class MAPPOController(CapacityController):
 
     def options(self,tls,tick,cfg):
         options,reason=super().options(tls,tick,cfg)
-        if not self.queue_clear_available or not options or reason=="EMERGENCY":
+        if not options or reason=="EMERGENCY":
+            return options,reason
+        if not self.queue_clear_available:
+            if self.model.learned_transitions and reason=="ANTI_STARVATION":
+                scores=self.scores[tls]
+                oldest=scores[options[0]]["oldestService"]
+                eligible=self.legal_options(tls,tick,cfg)
+                # Every phase in this mask serves at least one of the oldest
+                # overdue feasible movements. The policy can choose additional
+                # compatible movements while retaining overdue service.
+                choices=[i for i in eligible if scores[i]["oldestService"]==oldest]
+                return choices or options,reason
             return options,reason
 
         scores=self.scores[tls]
@@ -85,7 +96,9 @@ class MAPPOController(CapacityController):
         return options,reason
 
     def select(self,tls,options,forced,state,tick):
-        if forced or len(options)<=1 or not self.enabled:
+        learned_transition=(self.model.learned_transitions and not self.queue_clear_available
+                            and forced in ("ANTI_STARVATION","MAX_GREEN","SPILLBACK_HOLD","PED_SERVE"))
+        if (forced and not learned_transition) or len(options)<=1 or not self.enabled:
             return super().select(tls,options,forced,state,tick)
         if self.policy_event is None:
             try:

@@ -12,6 +12,7 @@ The user approved all milestones for the adaptive multi-intersection traffic con
 - Test verification: 15 Python tests passed; TypeScript/Vite build passed; Gymnasium API and integrated controller switching/emergency vehicles exercised.
 - Current repository uses CPU PyTorch; CUDA is supported by the training CLI when a suitable PyTorch build is installed. Local RTX 3050 present.
 - No training/evaluation jobs remain pending.
+- Spatially imbalanced traffic training and held-out evaluation are complete. The existing default checkpoint was retained because the area-trained candidate showed no measurable improvement on paired held-out runs.
 
 ## Run the website
 
@@ -71,3 +72,29 @@ A subsequent playback problem was traced to an old development backend that had 
 ## Green-allocation follow-up
 
 In the live Normal scenario, an overloaded J2 had feasible phases capable of serving much larger queues than the initially selected starvation-priority phase. The MAPPO runtime now uses a demand-gated congestion-clearing override (QUEUE_CLEAR) to provide productive green intervals, with pressure-aware overdue service and all original safety interlocks. This is a runtime policy change; model weights are unchanged. In two paired 900-second Normal runs mean queue dropped from 175 to 124, mean wait from 117.86s to 103.22s, and completed trips rose from 406.5 to 438.5. Extreme and surge regression runs on seeds 401/402 reproduced the prior model's metrics. The new controller is active on the development website, with playback at 1× speed. See docs/PERFORMANCE.md for details.
+
+## Spatial demand training extension
+
+The user requested more training for uneven traffic across all areas. Added seven geographically concentrated traffic profiles (approach, junction, destination, commute, moving hotspot, freight and event release), improved the density reward to include the worst 10% of occupied lanes, and aligned offline timing with the live simulator. The original trained model is preserved locally at models/graph_mappo_before_area_training.pt. The new experiment uses backend/configs/area_training.json, writing models/graph_mappo_area.pt and experiments/training_area.jsonl.
+
+The initial run completed stages 7 and part of 8 (48 episodes) before a TraCI port collision. Fixed cross-process startup locking and resumed the saved optimizer/checkpoint; log /tmp/flowsense-area-resume.log. Stages 7–10 cover the corridor, 2×2, 3×3 and a rotating-approach coverage stage. The candidate is separate from the live model until validation.
+
+Resume if interrupted:
+```sh
+.venv/bin/python -m backend.scripts.train_mappo --config backend/configs/area_training.json --resume
+```
+
+Spatial training update: all 120 initial extension episodes (72,000 additional simulated seconds) completed after the port-lock fix. Stage 10 confirmed direct hotspot coverage of each of the nine corridor boundary approaches. The first candidate validation compares four checkpoints on seven spatial profiles using paired seeds and two network sizes. An additional local-overload curriculum (70–110 vehicles/min on one approach) is training from the area model using backend/configs/area_overload_training.json; its separate output models/graph_mappo_area_overload.pt and log experiments/training_area_overload.jsonl preserve the earlier candidate.
+
+If interrupted in the overload pass, resume with:
+```sh
+.venv/bin/python -m backend.scripts.train_mappo --config backend/configs/area_overload_training.json --resume
+```
+
+The local-overload pass completed all 24 episodes (14,400 seconds). The first spatial validation favored models/graph_mappo_area_stage9.pt by a small margin; the prior model and area-trained candidate had essentially equivalent independent performance on the first evaluation. A separate experimental learned-transition variant now allows the actor to choose among legal compatible target phases in mandatory transitions (and always serves an oldest overdue feasible movement when starvation service is forced). This increases learning opportunities during congestion without changing the clearance FSM. Training config backend/configs/area_transition_training.json initializes from the local-overload weights and writes models/graph_mappo_area_transitions.pt; progress log /tmp/flowsense-area-transitions.log. Existing checkpoint behavior remains compatible.
+
+Final results: 32 transition-learning episodes completed (19,200 simulated seconds), followed by paired validation of 128 runs and 48 held-out runs for that checkpoint. The stage-9 area candidate won validation, with score 0.97104 versus 0.97249 for the preceding checkpoint, 0.97340 for local-overload weights, and 0.97850 for transition-learning weights (lower is better). The candidate was then compared on 48 held-out cases against the previous checkpoint: wait changed +0.10% (paired bootstrap 95% CI −0.21% to +0.45%), hotspot queue +0.31% (−0.40% to +1.18%), and throughput +0.16% (−0.56% to +0.96%). These results do not demonstrate a reliable improvement, so models/graph_mappo.pt remains the default. The candidate is preserved separately as models/graph_mappo_area_best.pt; models/ remains Git-ignored.
+
+The transition-learning variant was worse than the selected area candidate on held-out traffic: mean wait +1.8%, hotspot queue +3.4%, and throughput −2.1% across the 48 paired cases. Do not deploy it as the default. The existing adaptive baseline also outperformed both MAPPO checkpoints on these synthetic profiles; details and confidence intervals are in docs/PERFORMANCE.md.
+
+Consolidated test evidence (192 rows across 8 spatial scenarios, corridor and 3×3 layouts, and seeds 4301–4303) is in experiments/evaluation_area_complete/ with CSV, JSON, paired-bootstrap summary, performance plots and hotspot plots. Full validation scores are in experiments/selection_area_best.json. The area-trained weights and training logs are local artifacts and are not pushed to GitHub.

@@ -1,5 +1,6 @@
 """Headless, event-driven multi-agent environment on the production SUMO engine."""
 from backend.sim.engine import World
+from backend.sim.controllers.adaptive import DEFAULTS
 from .scenarios import Scenario
 from .rewards import TrafficReward,WEIGHTS
 from .topology import network_for
@@ -16,7 +17,7 @@ class TrafficEnv(gym.Env):
     """
     metadata={"render_modes":[]}
 
-    def __init__(self,controller,topology="corridor",level="medium",duration=600,heterogeneous=True,randomize=False,reward_weights=WEIGHTS):
+    def __init__(self,controller,topology="corridor",level="medium",duration=600,heterogeneous=True,randomize=False,reward_weights=WEIGHTS,density_tail_weight=0.):
         self.factory=controller
         self.net_dir=network_for(topology)
         self.level=level
@@ -24,6 +25,7 @@ class TrafficEnv(gym.Env):
         self.heterogeneous=heterogeneous
         self.randomize=randomize
         self.reward_weights=reward_weights
+        self.density_tail_weight=density_tail_weight
         self.world=None
         geometry=json.loads((self.net_dir/"network_geometry.json").read_text())
         controller_spec=self.factory(geometry)
@@ -36,8 +38,9 @@ class TrafficEnv(gym.Env):
         self.close()
         seed=int(seed if seed is not None else self.np_random.integers(2**30))
         self.world=World(label=f"rl-{os.getpid()}",seed=seed,controller=self.factory,net_dir=self.net_dir)
+        self.world.config.update(DEFAULTS)
         self.scenario=Scenario(self.world,seed,self.level,self.heterogeneous,self.randomize)
-        self.reward=TrafficReward(self.world.geometry,self.reward_weights)
+        self.reward=TrafficReward(self.world.geometry,self.reward_weights,self.density_tail_weight)
         self.incident_lanes=[]
         if self.level=="incident":
             # Identical pre-episode closure positions in all comparative

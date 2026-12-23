@@ -5,15 +5,21 @@ import queue
 import secrets
 import threading
 import time
+import tempfile
+import os
 import traceback
 from pathlib import Path
 import traci
+from filelock import FileLock
 from .config import NET, TIMING, binary, EMERGENCY
 from .spawner import Spawner
 from .state_extractor import Extractor
 from .controllers.fixed import FixedController
 
 START_LOCK=threading.Lock()
+# getFreeSocketPort releases the socket before SUMO binds. Serialize startup
+# across independent training processes as well as the live server threads.
+START_FILE_LOCK=Path(tempfile.gettempdir())/f"flowsense-traci-{getattr(os,'getuid',lambda:0)()}.lock"
 
 class World:
     """A world and its connection belong exclusively to the owning worker."""
@@ -28,9 +34,8 @@ class World:
         args=[binary("sumo-gui" if self.gui else "sumo"),"-n",str(self.net_dir/"network.net.xml"),"-r",str(self.net_dir/"types.rou.xml"),"--seed",str(self.seed),"--step-length","1.0","--lateral-resolution","0.8","--collision.action","warn","--no-step-log","true","--time-to-teleport","-1"]
         if self.gui:
             args+=["--start"]
-        with START_LOCK:
-            from sumolib.miscutils import getFreeSocketPort
-            traci.start(args,label=self.label,port=getFreeSocketPort(),doSwitch=False)
+        with START_LOCK, FileLock(str(START_FILE_LOCK),timeout=120):
+            traci.start(args,label=self.label,doSwitch=False,numRetries=5)
             self.conn=traci.getConnection(self.label)
         try:
             self.version=self.conn.getVersion()[1]

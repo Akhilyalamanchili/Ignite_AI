@@ -1,0 +1,17 @@
+{
+  "episodes_per_stage": 16,
+  "duration": 600,
+  "workers": 4,
+  "epochs": 5,
+  "start_stage": 13,
+  "end_stage": 14,
+  "seed": 24019,
+  "device": "auto",
+  "pressure_prior": 2.0,
+  "head_of_line": true,
+  "learned_transitions": true,
+  "reward_weights": [0.45, 0.35, 0.12, 0.08],
+  "density_tail_weight": 0.3,
+  "output": "models/graph_mappo_area_transitions.pt",
+  "log": "experiments/training_area_transitions.jsonl"
+}

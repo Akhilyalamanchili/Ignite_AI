@@ -15,20 +15,25 @@ from backend.sim.controllers.fixed import FixedController
 from backend.sim.controllers.dynamic import DynamicAdaptiveController
 from backend.sim.controllers.capacity import CapacityController
 
-CONTROLLERS=("fixed","adaptive","density","queue","pressure","mappo","mappo_no_graph","pressure_head")
-METRICS=("avgWaitAll","meanOccupancy","meanQueue","maxWaitSec","p95WaitSec","totalTravelTimeSec","throughputVehPerMin","gridlockSeconds","avgEmergencyWaitSec","fairnessGapSec","pendingEntry","collisionVehicleEvents","recoverySeconds")
+CONTROLLERS=("fixed","adaptive","density","queue","pressure","mappo","mappo_no_graph","pressure_head","mappo_previous")
+METRICS=("avgWaitAll","meanOccupancy","meanQueue","maxWaitSec","p95WaitSec","totalTravelTimeSec","throughputVehPerMin","gridlockSeconds","avgEmergencyWaitSec","fairnessGapSec","pendingEntry","collisionVehicleEvents","recoverySeconds","hotspotMeanQueue","hotspotMeanWait","hotspotMeanPending")
 
-def evaluate(controller,topology,level,seed,duration,checkpoint):
+def evaluate(controller,topology,level,seed,duration,checkpoint,previous_checkpoint=None):
     if controller=="fixed":
         factory=FixedController
     elif controller=="adaptive":
         factory=DynamicAdaptiveController
-    elif controller in ("mappo","mappo_no_graph"):
+    elif controller in ("mappo","mappo_no_graph","mappo_previous"):
         import torch
         from backend.rl.checkpoints import load_model
         from backend.rl.controller import MAPPOController
         torch.set_num_threads(1)
-        model,_=load_model(checkpoint if controller=="mappo" else Path(checkpoint).with_name("graph_mappo_no_graph.pt"))
+        path=checkpoint
+        if controller=="mappo_no_graph":
+            path=Path(checkpoint).with_name("graph_mappo_no_graph.pt")
+        elif controller=="mappo_previous":
+            path=previous_checkpoint or Path(checkpoint).with_name("graph_mappo_before_area_training.pt")
+        model,_=load_model(path)
         factory=lambda geometry:MAPPOController(geometry,model)
     elif controller=="pressure_head":
         factory=lambda geometry:CapacityController(geometry,mode="pressure",head_of_line=True)
@@ -40,15 +45,31 @@ def evaluate(controller,topology,level,seed,duration,checkpoint):
     gridlock=0
     recovery=None
     wait_by_direction={}
+    focus_queue=[]
+    focus_wait=0.
+    focus_count=0
+    focus_pending=[]
     try:
         env.reset(seed=seed)
         last_arrived=0
+        origin_by_route={route:origin for origin,choices in env.scenario.routes.items() for route in choices}
+        focus_origins=set(env.scenario.focus_origins)
         stalled=0
         for tick in range(1,duration+1):
             state,_,_=env.tick()
             stats=state["stats"]
             occupancy.append(stats["networkOccupancy"])
             queue.append(stats["activeQueueVeh"])
+            if env.scenario.focus_roads:
+                local=[state["approaches"][road] for road in env.scenario.focus_roads if road in state["approaches"]]
+                focus_queue.append(sum(m["rawQueue"] for m in local))
+                focus_wait+=sum(m["avgWait"]*m["activeCount"] for m in local)
+                focus_count+=sum(m["activeCount"] for m in local)
+                pending=[event for event in env.world.pending.values()
+                         if origin_by_route.get(event.route_id) in focus_origins]
+                focus_pending.append(len(pending))
+                focus_wait+=sum(state["tick"]-event.spawn_tick+1 for event in pending)
+                focus_count+=len(pending)
             progressed=stats["totalArrived"]>last_arrived
             last_arrived=stats["totalArrived"]
             severe=any(v>=.85 for v in state["corridors"].values())
@@ -67,20 +88,25 @@ def evaluate(controller,topology,level,seed,duration,checkpoint):
         stats=dict(env.world.state["stats"])
         return dict(controller=controller,topology=topology,level=level,seed=seed,duration=duration,
                     meanOccupancy=float(np.mean(occupancy)),meanQueue=float(np.mean(queue)),gridlockSeconds=gridlock,
-                    fairnessGapSec=max(waits,default=0)-min(waits,default=0),recoverySeconds=recovery,**stats)
+                    fairnessGapSec=max(waits,default=0)-min(waits,default=0),recoverySeconds=recovery,
+                    hotspotMeanQueue=float(np.mean(focus_queue)) if focus_queue else None,
+                    hotspotMeanWait=focus_wait/focus_count if focus_count else None,
+                    hotspotMeanPending=float(np.mean(focus_pending)) if focus_pending else None,
+                    scenario=env.scenario.describe(),**stats)
     finally:
         env.close()
 
 def summarize(rows,seed=123):
     rng=np.random.default_rng(seed)
     result=[]
+    baseline="fixed" if any(r["controller"]=="fixed" for r in rows) else "mappo_previous"
     for topology,level in sorted({(r["topology"],r["level"]) for r in rows}):
         subset=[r for r in rows if r["topology"]==topology and r["level"]==level]
         for controller in sorted({r["controller"] for r in subset}):
             current={r["seed"]:r for r in subset if r["controller"]==controller}
             for metric in METRICS:
-                pairs=[(r[metric],current[r["seed"]][metric]) for r in subset if r["controller"]=="fixed" and r["seed"] in current and r[metric] is not None and current[r["seed"]][metric] is not None]
-                values=np.array([r[metric] for r in current.values() if r[metric] is not None],dtype=float)
+                pairs=[(r[metric],current[r["seed"]][metric]) for r in subset if r["controller"]==baseline and r["seed"] in current and r.get(metric) is not None and current[r["seed"]].get(metric) is not None]
+                values=np.array([r[metric] for r in current.values() if r.get(metric) is not None],dtype=float)
                 if not len(values):
                     continue
                 means=values[rng.integers(0,len(values),(2000,len(values)))].mean(axis=1)
@@ -96,17 +122,16 @@ def summarize(rows,seed=123):
                         am,bm=a[indexes].mean(1),b[indexes].mean(1)
                         valid=am!=0
                         improvement_ci=(np.quantile(100*sign*(bm[valid]-am[valid])/am[valid],[.025,.975]).tolist() if valid.any() else None)
-                result.append(dict(topology=topology,level=level,controller=controller,metric=metric,n=len(values),mean=float(values.mean()),ci95=ci.tolist(),improvementPct=None if improvement is None else float(improvement),improvementCI95=improvement_ci))
+                result.append(dict(topology=topology,level=level,controller=controller,baselineController=baseline,metric=metric,n=len(values),mean=float(values.mean()),ci95=ci.tolist(),improvementPct=None if improvement is None else float(improvement),improvementCI95=improvement_ci))
     return result
 
 def plot(summary,out):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    levels=list(LEVELS)
     for topology in {r["topology"] for r in summary}:
-        fig,axes=plt.subplots(2,2,figsize=(12,8))
-        for ax,metric,label in zip(axes.flat,("avgWaitAll","meanOccupancy","throughputVehPerMin","p95WaitSec"),("Average wait (s)","Mean road occupancy (%)","Throughput (veh/min)","95th percentile wait (s)")):
+        levels=[level for level in LEVELS if any(r["topology"]==topology and r["level"]==level for r in summary)]
+        def draw(ax,metric,label):
             for controller in CONTROLLERS:
                 values={r["level"]:r for r in summary if r["topology"]==topology and r["controller"]==controller and r["metric"]==metric}
                 if not values:
@@ -114,14 +139,27 @@ def plot(summary,out):
                 xs=[levels.index(l) for l in levels if l in values]
                 ys=[values[l]["mean"] for l in levels if l in values]
                 intervals=[values[l]["ci95"] for l in levels if l in values]
-                ax.errorbar(xs,ys,yerr=[[max(0,y-a) for y,(a,b) in zip(ys,intervals)],[max(0,b-y) for y,(a,b) in zip(ys,intervals)]],label=controller,marker="o",capsize=2)
-            ax.set_xticks(range(len(levels)),levels,rotation=20)
+                title={"mappo":"Graph MAPPO","mappo_previous":"Previous MAPPO"}.get(controller,controller)
+                ax.errorbar(xs,ys,yerr=[[max(0,y-a) for y,(a,b) in zip(ys,intervals)],[max(0,b-y) for y,(a,b) in zip(ys,intervals)]],label=title,marker="o",capsize=2)
+            ax.set_xticks(range(len(levels)),[l.replace("_"," ") for l in levels],rotation=25,ha="right")
             ax.set_ylabel(label)
             ax.grid(alpha=.2)
+
+        fig,axes=plt.subplots(2,2,figsize=(12,8))
+        for ax,metric,label in zip(axes.flat,("avgWaitAll","meanOccupancy","throughputVehPerMin","p95WaitSec"),("Average wait (s)","Mean road occupancy (%)","Throughput (veh/min)","95th percentile wait (s)")):
+            draw(ax,metric,label)
         axes[0,0].legend(fontsize=8)
         fig.tight_layout()
         fig.savefig(out/f"performance_{topology}.png",dpi=160)
         plt.close(fig)
+        if any(r["topology"]==topology and r["metric"]=="hotspotMeanQueue" for r in summary):
+            fig,axes=plt.subplots(1,3,figsize=(15,4.5))
+            for ax,metric,label in zip(axes,("hotspotMeanQueue","hotspotMeanWait","hotspotMeanPending"),("Hotspot queue (vehicles)","Hotspot wait (s)","Hotspot pending arrivals")):
+                draw(ax,metric,label)
+            axes[0].legend(fontsize=8)
+            fig.tight_layout()
+            fig.savefig(out/f"hotspots_{topology}.png",dpi=160)
+            plt.close(fig)
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
@@ -132,20 +170,21 @@ def main():
     parser.add_argument("--duration",type=int,default=900)
     parser.add_argument("--workers",type=int,default=4)
     parser.add_argument("--checkpoint",type=Path,default=Path("models/graph_mappo.pt"))
+    parser.add_argument("--previous-checkpoint",type=Path,default=Path("models/graph_mappo_before_area_training.pt"))
     parser.add_argument("--output",type=Path,default=Path("experiments/evaluation"))
     args=parser.parse_args()
     args.output.mkdir(parents=True,exist_ok=True)
     checkpoints={}
-    for name in ("mappo","mappo_no_graph"):
+    for name in ("mappo","mappo_no_graph","mappo_previous"):
         if name in args.controllers:
-            path=args.checkpoint if name=="mappo" else args.checkpoint.with_name("graph_mappo_no_graph.pt")
+            path=args.checkpoint if name=="mappo" else args.previous_checkpoint if name=="mappo_previous" else args.checkpoint.with_name("graph_mappo_no_graph.pt")
             checkpoints[name]={"path":str(path),"sha256":hashlib.sha256(path.read_bytes()).hexdigest()}
     metadata=dict(settings={k:str(v) if isinstance(v,Path) else v for k,v in vars(args).items()},checkpoints=checkpoints,
                   versions={name:version(name) for name in ("eclipse-sumo","traci","numpy")})
     (args.output/"metadata.json").write_text(json.dumps(metadata,indent=2))
     for topology in args.topologies:
         network_for(topology)
-    jobs=[(c,t,l,s,args.duration,args.checkpoint) for t in args.topologies for l in args.levels for s in args.seeds for c in args.controllers]
+    jobs=[(c,t,l,s,args.duration,args.checkpoint,args.previous_checkpoint) for t in args.topologies for l in args.levels for s in args.seeds for c in args.controllers]
     rows=[]
     with ProcessPoolExecutor(max_workers=args.workers,mp_context=mp.get_context("spawn")) as pool:
         from concurrent.futures import as_completed

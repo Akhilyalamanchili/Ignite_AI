@@ -84,3 +84,39 @@ cd ..
 Open http://127.0.0.1:8000. In Controls → Algorithm choose Graph MAPPO (trained) or Capacity-aware max pressure. A change between phase inventories starts a new paired run with the same seed, demand configuration and schedule. The viewer shows legal candidate phases, policy decisions, receiving-capacity holds, occupancy and emergency wait. The default remains the existing adaptive controller until comparative results justify changing it.
 
 The training pipeline writes JSON Lines; evaluation writes CSV, JSON and PNG figures. See [PERFORMANCE.md](PERFORMANCE.md) for the measured results and CONTINUE.md for the final run status and experimental limitations.
+
+## Spatial demand curriculum
+
+The area-training configuration adds geographically concentrated demand to the existing uniform load, surge and incident profiles. Scenario generation remains independent of controller actions, with paired seeds for reproducibility.
+
+| Profile | Traffic pattern |
+|---|---|
+| approach_peak | A rotating selected external approach receives 24–44 vehicles/min with lighter background demand. |
+| junction_peak | A selected junction receives concentrated demand; routes are preferentially directed through it, including interior grid junctions. |
+| destination_peak | Arrivals from multiple source roads head toward the same destination. |
+| commute_peak | Directional boundary arrivals favor long cross-network routes. |
+| moving_peak | Intense demand rotates among three selected approaches during the episode. |
+| freight_peak | A localized burst includes a higher proportion of buses and trucks. |
+| event_release | A selected group of approaches experiences a large temporary arrival surge and subsequent recovery. |
+
+Additional curriculum stages train these seven profiles on the existing corridor, 2×2 and 3×3 networks, then cycle through individual corridor approaches. Periodic replay preserves exposure to earlier demand scenarios. Training and evaluation use the same timing defaults as the live paired simulator. The original selected checkpoint is backed up locally.
+
+The density reward is extended with a configurable tail term: for the area experiment, 70% of the density cost comes from lane-length-weighted squared occupancy and 30% from the mean squared occupancy of the most congested 10% of lanes. Waiting, fairness and spillback retain their existing weights. This makes geographically concentrated congestion visible even when the overall network occupancy is relatively low. Scenario metadata is saved with each rollout and evaluation record, including selected origins, target junction/destination, peak rate and vehicle composition.
+
+```sh
+# Start a new area experiment from the previous trained checkpoint.
+cp models/graph_mappo.pt models/graph_mappo_before_area_training.pt
+.venv/bin/python -m backend.scripts.train_mappo --config backend/configs/area_training.json --initialize models/graph_mappo_before_area_training.pt
+
+# Continue from the last saved stage and episode after interruption.
+.venv/bin/python -m backend.scripts.train_mappo --config backend/configs/area_training.json --resume
+```
+
+The selected model is evaluated on independent validation seeds using network metrics and hotspot-specific queue/wait costs. The headless workers use a cross-process startup lock to prevent TraCI port collisions.
+
+The additional `local_overload` scenario raises one selected approach to 70–110 vehicles/min while retaining background demand elsewhere. A separate training variant reduces the pressure prior from 3.0 to 2.0. An optional learned-transition variant allows the actor to select among compatible legal phases during mandatory clearance-triggering decisions and among phases serving the oldest overdue movement. Emergency priorities remain deterministic, and the green limits, conflict checks, receiving-capacity masks and pedestrian clearance remain active. Older checkpoints retain their original decision behavior because the new flag defaults to false.
+
+```sh
+.venv/bin/python -m backend.scripts.train_mappo --config backend/configs/area_overload_training.json --initialize models/graph_mappo_area.pt
+.venv/bin/python -m backend.scripts.train_mappo --config backend/configs/area_transition_training.json --initialize models/graph_mappo_area_overload.pt
+```

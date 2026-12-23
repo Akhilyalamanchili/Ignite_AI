@@ -1,0 +1,42 @@
+{
+  "settings": {
+    "controllers": [
+      "mappo"
+    ],
+    "levels": [
+      "approach_peak",
+      "junction_peak",
+      "destination_peak",
+      "commute_peak",
+      "moving_peak",
+      "freight_peak",
+      "event_release",
+      "local_overload"
+    ],
+    "topologies": [
+      "corridor",
+      "3"
+    ],
+    "seeds": [
+      4301,
+      4302,
+      4303
+    ],
+    "duration": 450,
+    "workers": 4,
+    "checkpoint": "models/graph_mappo_area_transitions.pt",
+    "previous_checkpoint": "models/graph_mappo_before_area_training.pt",
+    "output": "experiments/evaluation_area_transitions"
+  },
+  "checkpoints": {
+    "mappo": {
+      "path": "models/graph_mappo_area_transitions.pt",
+      "sha256": "ebcd1e007c7b5a4388a1a68c239aa94a82b6ccb4e6d228689622af32032e561e"
+    }
+  },
+  "versions": {
+    "eclipse-sumo": "1.29.0.1",
+    "traci": "1.29.0",
+    "numpy": "2.5.5"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "episodes_per_stage": 12,
+  "duration": 600,
+  "workers": 3,
+  "epochs": 5,
+  "start_stage": 11,
+  "end_stage": 12,
+  "seed": 23677,
+  "device": "auto",
+  "output": "models/graph_mappo_area_overload.pt",
+  "log": "experiments/training_area_overload.jsonl",
+  "resume": false,
+  "pressure_prior": 2.0,
+  "no_graph": false,
+  "head_of_line": true,
+  "density_tail_weight": 0.3,
+  "reward_weights": [
+    0.45,
+    0.35,
+    0.12,
+    0.08
+  ],
+  "initialize": "models/graph_mappo_area.pt",
+  "config": "backend/configs/area_overload_training.json"
+}

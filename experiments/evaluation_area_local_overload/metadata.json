@@ -1,0 +1,41 @@
+{
+  "settings": {
+    "controllers": [
+      "mappo",
+      "mappo_previous",
+      "adaptive"
+    ],
+    "levels": [
+      "local_overload"
+    ],
+    "topologies": [
+      "corridor",
+      "3"
+    ],
+    "seeds": [
+      4301,
+      4302,
+      4303
+    ],
+    "duration": 450,
+    "workers": 3,
+    "checkpoint": "models/graph_mappo_area_final_candidate.pt",
+    "previous_checkpoint": "models/graph_mappo_before_area_training.pt",
+    "output": "experiments/evaluation_area_local_overload"
+  },
+  "checkpoints": {
+    "mappo": {
+      "path": "models/graph_mappo_area_final_candidate.pt",
+      "sha256": "bf7748d36493f702b1733e9cf30de79a869699ff9b9e816c2d1d6c5f0d86a443"
+    },
+    "mappo_previous": {
+      "path": "models/graph_mappo_before_area_training.pt",
+      "sha256": "3032ff39f3419f199e303339c20cbb4c79b01d7b5f99e6dda184330ba47754de"
+    }
+  },
+  "versions": {
+    "eclipse-sumo": "1.29.0.1",
+    "traci": "1.29.0",
+    "numpy": "2.5.5"
+  }
+}

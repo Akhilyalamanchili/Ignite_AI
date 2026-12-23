@@ -1,0 +1,30 @@
+{
+  "episodes": 192,
+  "duration_seconds": 450,
+  "seeds": [
+    4301,
+    4302,
+    4303
+  ],
+  "topologies": [
+    "corridor",
+    "3"
+  ],
+  "demand_profiles": [
+    "approach_peak",
+    "junction_peak",
+    "destination_peak",
+    "commute_peak",
+    "moving_peak",
+    "freight_peak",
+    "event_release",
+    "local_overload"
+  ],
+  "source_folders": [
+    "evaluation_area_baseline",
+    "evaluation_area_local_overload",
+    "evaluation_area_stage9",
+    "evaluation_area_transitions"
+  ],
+  "note": "Policies/checkpoints paired on identical topology, demand profile, seed and duration. mappo_area is selected stage-9 checkpoint. mappo_transitions is rejected experimental checkpoint."
+}

@@ -28,7 +28,9 @@ def main():
     parser.add_argument("--resume",action="store_true")
     parser.add_argument("--pressure-prior",type=float,default=2.5)
     parser.add_argument("--no-graph",action="store_true")
+    parser.add_argument("--learned-transitions",action="store_true",help="Learn among safe compatible target phases during mandatory transitions")
     parser.add_argument("--head-of-line",action="store_true",help="Account for queued turning vehicles blocking shared lanes")
+    parser.add_argument("--density-tail-weight",type=float,default=0.,help="Fraction of density cost using the most congested 10 percent of lanes")
     parser.add_argument("--reward-weights",nargs=4,type=float,default=[.45,.35,.12,.08],metavar=("WAIT","DENSITY","FAIRNESS","SPILLBACK"))
     parser.add_argument("--initialize",type=Path,help="Start a new curriculum from compatible weights")
     parser.add_argument("--config",type=Path,help="JSON defaults; explicit CLI flags take precedence")
@@ -45,6 +47,8 @@ def main():
     args=parser.parse_args()
     if min(args.episodes_per_stage,args.duration,args.workers,args.epochs)<1 or not 0<=args.start_stage<=args.end_stage<len(STAGES):
         parser.error("Invalid curriculum or training bounds")
+    if not 0<=args.density_tail_weight<=1:
+        parser.error("Density tail weight must be between 0 and 1")
     if not all(np.isfinite(v) and v>=0 for v in args.reward_weights) or sum(args.reward_weights)<=0:
         parser.error("Reward weights must be finite, nonnegative and have positive sum")
     args.reward_weights=tuple(float(w/sum(args.reward_weights)) for w in args.reward_weights)
@@ -55,7 +59,7 @@ def main():
     torch.manual_seed(args.seed)
     torch.set_num_threads(1)
     device="cuda" if args.device=="auto" and torch.cuda.is_available() else "cpu" if args.device=="auto" else args.device
-    model=GraphMAPPO(prior=args.pressure_prior,graph_enabled=not args.no_graph,head_of_line=args.head_of_line).to(device)
+    model=GraphMAPPO(prior=args.pressure_prior,graph_enabled=not args.no_graph,head_of_line=args.head_of_line,learned_transitions=args.learned_transitions).to(device)
     if args.initialize:
         pretrained,_=load_model(args.initialize,device)
         model.load_state_dict(pretrained.state_dict())
@@ -86,17 +90,17 @@ def main():
                 for offset in range(batch):
                     topology,level,mixed=scenario_for(stage,index+offset)
                     seed=args.seed+stage*100000+index+offset
-                    futures.append(pool.submit(collect,weights,topology,level,mixed,seed,args.duration,imitation,model.prior,model.graph_enabled,args.reward_weights,model.head_of_line))
+                    futures.append(pool.submit(collect,weights,topology,level,mixed,seed,args.duration,imitation,model.prior,model.graph_enabled,args.reward_weights,model.head_of_line,args.density_tail_weight,model.learned_transitions))
                 rollouts=[f.result() for f in futures]
                 model.train()
                 metrics=optimize(model,optimizer,rollouts,device,args.epochs,imitation=imitation)
                 steps+=batch*args.duration
-                record=dict(stage=stage,episode=index+batch,simulated_seconds=steps,imitation=imitation,reward_weights=args.reward_weights,metrics=metrics,
-                            rollouts=[dict(topology=r.topology,level=r.level,reward=r.reward,stats=r.stats) for r in rollouts])
+                record=dict(stage=stage,episode=index+batch,simulated_seconds=steps,imitation=imitation,reward_weights=args.reward_weights,density_tail_weight=args.density_tail_weight,metrics=metrics,
+                            rollouts=[dict(topology=r.topology,level=r.level,scenario=r.scenario,reward=r.reward,stats=r.stats) for r in rollouts])
                 log.write(json.dumps(record)+"\n")
                 log.flush()
                 print(json.dumps(dict(stage=stage,episode=index+batch,simulated_seconds=steps,imitation=imitation,wait=round(np.mean([r.stats["avgWaitAll"] for r in rollouts]),2),**metrics)),flush=True)
-                save_checkpoint(args.output,model,optimizer,stage=stage,episode=index+batch,steps=steps,seed=args.seed,reward_weights=args.reward_weights)
-                save_checkpoint(args.output.with_name(f"{args.output.stem}_stage{stage}.pt"),model,optimizer,stage=stage,episode=index+batch,steps=steps,seed=args.seed,reward_weights=args.reward_weights)
+                save_checkpoint(args.output,model,optimizer,stage=stage,episode=index+batch,steps=steps,seed=args.seed,reward_weights=args.reward_weights,density_tail_weight=args.density_tail_weight)
+                save_checkpoint(args.output.with_name(f"{args.output.stem}_stage{stage}.pt"),model,optimizer,stage=stage,episode=index+batch,steps=steps,seed=args.seed,reward_weights=args.reward_weights,density_tail_weight=args.density_tail_weight)
 if __name__=="__main__":
     main()
